@@ -1,0 +1,2707 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>上线交付_配置平台</title>
+<style>
+:root{
+  color-scheme:light;
+  --ink:#172033;--ink-soft:#344158;--muted:#6d788d;--muted-2:#8f98a9;
+  --line:#dfe5ee;--line-strong:#cad2df;--canvas:#f2f4f8;--surface:#fff;--soft:#f7f9fc;
+  --indigo:#4f5bd5;--indigo-strong:#3f4bc0;--indigo-soft:#eef0ff;
+  --green:#16825d;--green-soft:#eaf8f2;--red:#c43e4c;--red-soft:#fdf0f1;
+  --shadow:0 8px 30px rgba(20,31,51,.06);
+  --font:"Avenir Next","SF Pro Text","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  --mono:"SFMono-Regular","JetBrains Mono",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{min-width:320px;background:var(--canvas)}
+body{min-width:320px;min-height:100vh;margin:0;color:var(--ink);background:radial-gradient(circle at 7% 0%,rgba(92,106,230,.07),transparent 26rem),var(--canvas);font:14px/1.5 var(--font);-webkit-font-smoothing:antialiased}
+button,input,select,textarea{color:inherit;font:inherit}
+button{border:0;cursor:pointer}
+:focus-visible{outline:3px solid rgba(79,91,213,.25);outline-offset:2px}
+.topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:12px;height:58px;padding:0 max(20px,calc((100vw - 1360px)/2));background:rgba(255,255,255,.92);border-bottom:1px solid rgba(218,224,234,.9);backdrop-filter:blur(14px)}
+.brand{display:inline-flex;align-items:center;gap:9px;min-width:0}
+.brand-mark{display:grid;grid-template-columns:repeat(2,6px);grid-template-rows:repeat(2,6px);gap:3px;width:29px;height:29px;padding:5px;background:linear-gradient(145deg,#6572e6,#4b57cd);border-radius:9px;box-shadow:0 6px 16px rgba(79,91,213,.25)}
+.brand-mark i{background:#fff;border-radius:2px}.brand-mark i:last-child{grid-column:1/3;width:11px}
+.brand-copy{display:flex;flex-direction:column;min-width:0}.brand-copy strong{font-size:15px;font-weight:720;letter-spacing:-.02em;white-space:nowrap}.brand-copy small{font-size:10px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top-actions{display:flex;align-items:center;gap:7px;flex-wrap:nowrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:31px;padding:0 10px;color:var(--ink-soft);font-size:10px;font-weight:700;white-space:nowrap;background:#fff;border:1px solid #dce2eb;border-radius:8px;transition:all .14s ease}
+.btn:hover{border-color:#c4cdf8;box-shadow:0 4px 12px rgba(79,91,213,.08)}
+.btn.primary{color:#fff;background:var(--indigo);border-color:var(--indigo);box-shadow:0 5px 14px rgba(79,91,213,.2)}
+.btn.primary:hover{background:var(--indigo-strong)}
+.btn.danger{color:var(--red);background:var(--red-soft);border-color:#f3d3d7}
+.btn.sm{min-height:26px;padding:0 8px;font-size:9px}
+.btn.ghost{background:transparent;border-color:transparent}
+.btn.ghost:hover{background:var(--indigo-soft);border-color:transparent;box-shadow:none}
+.status-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:#18a77e;margin-right:4px}
+.status-dot.warn{background:#d97706}
+.studio{display:grid;grid-template-columns:minmax(390px,440px) minmax(560px,1fr);gap:16px;width:100%;max-width:1360px;min-height:calc(100vh - 58px);margin:0 auto;padding:18px 20px 26px}
+.panel{min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:15px;box-shadow:var(--shadow)}
+.left-panel{display:flex;flex-direction:column;height:calc(100vh - 94px);min-height:640px;overflow:hidden}
+.right-panel{display:flex;flex-direction:column;height:calc(100vh - 94px);min-height:640px;overflow:hidden}
+/* 全局资料导入 */
+.intake-box{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:6px;margin:0 16px 8px;padding:7px 9px;background:#f8fafc;border:1px solid var(--line);border-radius:9px}
+.intake-box input[type=url]{width:100%;min-width:0;height:28px;padding:0 8px;color:var(--ink);font-size:10px;background:#fff;border:1px solid var(--line);border-radius:7px;outline:none}
+.intake-box input[type=url]:focus{border-color:#737fe1;box-shadow:0 0 0 2px rgba(79,91,213,.1)}
+.intake-box .btn{white-space:nowrap}
+.intake-box.dragover{border-color:#737fe1;background:#f2f4ff}
+.intake-status{grid-column:1/-1;display:block;font-size:9px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.intake-status:empty{display:none}
+.intake-status.ok{color:var(--green)}
+.intake-status.err{color:var(--red)}
+.left-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px 16px 10px}
+.left-tabs,.sub-tabs,.seg{display:flex;gap:3px;padding:3px;background:#eef1f6;border-radius:9px}
+.left-tab,.sub-tab,.seg-btn{min-height:28px;padding:0 10px;color:var(--muted);font-size:10px;font-weight:700;white-space:nowrap;background:transparent;border-radius:7px}
+.left-tab.is-active,.sub-tab.is-active,.seg-btn.is-active{color:var(--ink);background:#fff;box-shadow:0 1px 4px rgba(20,31,51,.1)}
+.prompt-box{margin:0 16px 12px;padding:10px;background:#f6f8ff;border:1px solid #d5dbf8;border-radius:11px}
+.prompt-box textarea{display:block;width:100%;min-height:54px;max-height:120px;padding:7px 9px;color:var(--ink);font-size:11px;line-height:1.5;background:#fff;border:1px solid #e1e6fb;border-radius:8px;outline:none;resize:vertical}
+.prompt-box textarea:focus{border-color:#737fe1;box-shadow:0 0 0 3px rgba(79,91,213,.1)}
+.prompt-actions{display:flex;align-items:center;justify-content:flex-end;gap:6px;margin-top:7px}
+.prompt-actions .spacer{flex:1}
+.send-btn{display:grid;width:28px;height:28px;place-items:center;color:#fff;background:var(--indigo);border-radius:8px;box-shadow:0 4px 12px rgba(79,91,213,.2)}
+.send-btn svg{width:14px;height:14px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.left-body{flex:1;min-height:0;padding:0 16px 16px;overflow:auto}
+.section-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px}
+.section-head h3{margin:0;font-size:11px;font-weight:760;letter-spacing:.1px}
+.section-head .right{display:flex;align-items:center;gap:5px}
+.card{border:1px solid var(--line);border-radius:11px;background:#fff}
+.pad-card{padding:11px}
+.export-group{display:flex;align-items:center;gap:7px}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:3px 7px;color:var(--ink-soft);font-size:9px;font-weight:700;background:#f1f4f9;border:1px solid #e4e9f2;border-radius:6px;white-space:nowrap}
+.chip.indigo{color:var(--indigo-strong);background:var(--indigo-soft);border-color:#d8ddfb}
+.chip.green{color:#146e50;background:var(--green-soft);border-color:#ccebdd}
+.chip.red{color:var(--red);background:var(--red-soft);border-color:#f3d3d7}
+.tree-tabs{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px}
+.tree-tab{display:inline-flex;align-items:center;gap:5px;min-height:27px;padding:0 9px;color:var(--muted);font-size:9px;font-weight:700;background:#fff;border:1px solid var(--line);border-radius:7px}
+.tree-tab.is-active{color:#fff;background:var(--indigo);border-color:var(--indigo)}
+.tree-tab small{font-size:8px;opacity:.75}
+.node-list{max-height:190px;overflow:auto;border:1px solid var(--line);border-radius:9px;background:#fbfcfe}
+.node-row{display:flex;align-items:center;gap:7px;width:100%;min-height:30px;padding:4px 8px;text-align:left;background:transparent;border:0;border-bottom:1px solid #eef1f6}
+.node-row:last-child{border-bottom:0}
+.node-row:hover{background:#f2f5ff}
+.node-row.is-active{background:var(--indigo-soft)}
+.node-lv{flex:0 0 auto;padding:1px 5px;color:var(--indigo-strong);font:700 8px var(--mono);background:#e3e7ff;border-radius:4px}
+.node-row.is-active .node-lv{color:#fff;background:var(--indigo)}
+.node-id{flex:0 0 auto;color:var(--ink);font:700 10px var(--mono)}
+.node-label{flex:1;min-width:0;color:var(--muted);font-size:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.node-code{flex:0 0 auto;color:var(--muted-2);font:700 8px var(--mono)}
+.jump-row{border-bottom:1px dashed #e3e8f2}
+.jump-lv{color:var(--muted);background:#f1f3fa;border:1px dashed #b9c2e8}
+.jump-key{flex:0 0 auto;min-width:10px;color:var(--muted-2);font:700 9px var(--mono)}
+.jump-label{flex:1;min-width:0;color:var(--muted);font-size:9px;font-style:italic;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jump-target{flex:0 0 auto;color:var(--muted-2);font:700 8px var(--mono);white-space:nowrap}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 9px}
+.field{display:grid;gap:4px;min-width:0}
+.field.span-2{grid-column:1/-1}
+.field>span{color:var(--ink-soft);font-size:9px;font-weight:700}
+.field input,.field select,.field textarea{width:100%;min-height:32px;padding:6px 8px;color:var(--ink);font-size:11px;background:#fbfcfe;border:1px solid #d8dfea;border-radius:8px;outline:none;transition:all .14s}
+.field textarea{min-height:56px;resize:vertical;line-height:1.45}
+.field input:focus,.field select:focus,.field textarea:focus{background:#fff;border-color:#737fe1;box-shadow:0 0 0 3px rgba(79,91,213,.1)}
+.field .chk{display:flex;align-items:center;gap:6px;min-height:32px;font-size:10px;color:var(--ink-soft)}
+.field .chk input{width:auto;min-height:0;margin:0}
+.route-list{display:grid;gap:7px;margin-top:8px}
+.route-row{display:grid;grid-template-columns:48px minmax(0,1fr) minmax(0,1.2fr) 30px 34px;gap:5px;align-items:center;padding:7px;border:1px solid var(--line);border-radius:8px;background:#fbfcfe}
+.route-row>div{display:grid;gap:3px;min-width:0}
+.route-row label{font-size:8px;font-weight:700;color:var(--muted)}
+.route-row input,.route-row select{width:100%;min-height:27px;padding:3px 6px;font-size:10px;background:#fff;border:1px solid #d8dfea;border-radius:6px;outline:none}
+.route-row .chk{display:flex;align-items:center;justify-content:center;min-height:27px}
+.route-row .chk input{width:auto;min-height:0;margin:0}
+.icon-btn{min-height:26px;padding:0 6px;color:var(--red);font-size:9px;font-weight:700;background:var(--red-soft);border:1px solid #f3d3d7;border-radius:6px}
+.icon-btn:hover{background:#fbe2e5}
+.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:9px}
+table{width:100%;border-collapse:collapse;font-size:10px}
+th,td{padding:6px 7px;text-align:left;border-bottom:1px solid #eef1f6;vertical-align:top}
+th{position:sticky;top:0;z-index:1;color:var(--muted);font-size:9px;font-weight:750;background:#f5f7fb;white-space:nowrap}
+td input,td select,td textarea{width:100%;min-width:58px;min-height:26px;padding:3px 5px;font-size:10px;background:#fff;border:1px solid #dfe5ee;border-radius:6px;outline:none}
+td textarea{min-height:42px;resize:vertical}
+tr:last-child td{border-bottom:0}
+.alg-list{display:grid;gap:6px;max-height:160px;overflow:auto}
+.alg-card{display:flex;flex-direction:column;gap:2px;width:100%;padding:8px 9px;text-align:left;background:#fff;border:1px solid var(--line);border-radius:9px}
+.alg-card:hover{border-color:#c4cdf8}
+.alg-card.is-active{background:var(--indigo-soft);border-color:#9aa5f0}
+.alg-card .top{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.alg-card b{font-size:11px}
+.alg-card small{color:var(--muted);font:9px var(--mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tpl-row{display:flex;gap:5px;flex-wrap:wrap}
+.tpl-btn{padding:4px 8px;color:var(--indigo-strong);font-size:9px;font-weight:700;background:var(--indigo-soft);border:1px solid #d8ddfb;border-radius:6px}
+.tpl-btn.is-active{color:#fff;background:var(--indigo);border-color:var(--indigo)}
+.formula-box{padding:8px 10px;color:#e8eefc;font:700 11px var(--mono);background:#172033;border-radius:8px;overflow:auto;white-space:nowrap}
+.var-row{display:grid;grid-template-columns:1fr 1.1fr .8fr .8fr 32px;gap:5px;align-items:center;margin-top:6px}
+.var-row input{width:100%;min-height:27px;padding:3px 6px;font-size:10px;background:#fff;border:1px solid #d8dfea;border-radius:6px;outline:none}
+.right-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line);background:#fbfcfe;border-radius:15px 15px 0 0}
+.right-head h1{margin:0;font-size:15px;font-weight:740;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.right-head .sub{margin-top:2px;color:var(--muted);font-size:10px}
+.right-grid{display:grid;grid-template-columns:350px minmax(0,1fr);gap:16px;flex:1;min-height:0;padding:16px 18px 18px;overflow:auto}
+.device-col{display:flex;flex-direction:column;align-items:center;min-width:0}
+.scenario-tabs{display:flex;justify-content:center;gap:5px;flex-wrap:wrap;margin-bottom:10px}
+.scenario-btn{min-height:26px;padding:0 9px;color:var(--muted);font-size:9px;font-weight:700;background:#fff;border:1px solid var(--line);border-radius:7px}
+.scenario-btn.is-active{color:#fff;background:var(--indigo);border-color:var(--indigo)}
+.device{width:320px;padding:12px 13px 14px;background:linear-gradient(145deg,rgba(255,255,255,.05),transparent 24%),linear-gradient(145deg,#202836 0%,#0c111a 72%);border:1px solid #303a4c;border-radius:30px 30px 24px 24px;box-shadow:0 24px 46px rgba(13,21,38,.22),inset 0 0 0 1px rgba(255,255,255,.05)}
+.device-top{display:flex;align-items:center;justify-content:space-between;height:14px;margin-bottom:8px}
+.led{width:5px;height:5px;background:#3cd299;border-radius:50%;box-shadow:0 0 8px #3cd299}
+.speaker{width:46px;height:4px;background:#080d15;border-radius:4px}
+.screen{display:flex;flex-direction:column;height:300px;overflow:hidden;color:#eef3f8;background:#24384c;border:1px solid #172737;border-radius:9px;font-family:var(--mono)}
+.screen-head{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:7px 9px 6px;color:#b8c8dc;font-size:8px;font-weight:750;border-bottom:1px solid rgba(255,255,255,.16)}
+.screen-body{display:flex;flex:1;flex-direction:column;min-height:0;padding:11px 11px 6px;overflow:auto}
+.ussd-code{color:#7dd3fc;font-size:9px;font-weight:750;letter-spacing:.4px}
+.ussd-title{margin-top:7px;font:750 14px/1.35 var(--font);color:#fff}
+.ussd-options{display:grid;gap:3px;margin-top:auto;padding-top:8px}
+.ussd-opt{display:flex;align-items:flex-start;gap:7px;width:100%;padding:5px 6px;color:#eef3f8;font:650 10px/1.35 var(--font);text-align:left;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:6px}
+.ussd-opt:hover{background:rgba(92,106,230,.28);border-color:rgba(147,160,255,.5)}
+.ussd-opt b{color:#93c5fd;font-family:var(--mono)}
+.inrow{padding:7px 9px 8px}
+.inrow input{width:100%;height:27px;padding:0 8px;color:#fff;font:11px var(--mono);background:#182839;border:1px solid #2e90b8;border-radius:4px;outline:none}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:7px;padding:0 9px 9px}
+.action{height:28px;color:#374151;font:700 10px var(--font);background:#e8ecf1;border:0;border-radius:4px}
+.action:hover{background:#f3f5f8}
+.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:11px}
+.key{height:34px;color:#e8eef8;font:700 12px var(--font);background:#1a2331;border:1px solid #303b4d;border-radius:8px}
+.key:hover{background:#27354a;border-color:#4f5bd5}
+.key small{display:block;color:#8fa0b8;font-size:7px;font-weight:600}
+.snapshot-col{display:flex;flex-direction:column;gap:14px;min-width:0}
+.info-card,.trial-card{padding:14px}
+.mini-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:11px}
+.mini-head h3{margin:0;font-size:12px;font-weight:760}
+.kv-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px}
+.kv{display:flex;flex-direction:column;gap:2px;min-width:0;padding:7px 9px;background:#f8fafd;border:1px solid #edf1f7;border-radius:8px}
+.kv span{color:var(--muted);font-size:9px;font-weight:700}
+.kv b{color:var(--ink);font-size:11px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kv-grid .kv:last-child{grid-column:1/-1}
+.detail-panel{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.detail-tabs{display:flex;gap:4px;padding:3px;background:#f2f5fa;border:1px solid #e4e9f2;border-radius:9px}
+.detail-tab{flex:1;min-height:28px;padding:0 7px;display:inline-flex;align-items:center;justify-content:center;gap:5px;color:var(--muted);font-size:10px;font-weight:750;white-space:nowrap;background:transparent;border:0;border-radius:7px}
+.detail-tab.is-active{color:var(--ink);background:#fff;box-shadow:0 1px 4px rgba(20,31,51,.1)}
+.detail-tab b{min-width:17px;height:17px;padding:0 4px;display:inline-flex;align-items:center;justify-content:center;color:var(--indigo-strong);font:10px var(--mono);background:var(--indigo-soft);border-radius:999px}
+.detail-list{display:grid;gap:7px;margin-top:10px}
+.detail-item{padding:9px 10px;background:#f8fafd;border:1px solid #e8edf5;border-radius:9px}
+.detail-item-head{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.detail-code{color:var(--muted);font:700 9px var(--mono);letter-spacing:.02em}
+.detail-item-head b{color:var(--ink);font-size:11px;font-weight:760}
+.detail-meta{color:var(--muted);font-size:9px;font-weight:700}
+.detail-badge{margin-left:auto;padding:2px 6px;color:var(--indigo-strong);font-size:9px;font-weight:750;white-space:nowrap;background:var(--indigo-soft);border-radius:5px}
+.detail-badge.red{color:var(--red);background:var(--red-soft)}
+.detail-badge.warn{color:var(--amber);background:var(--amber-soft)}
+.detail-badge.ok{color:var(--green);background:var(--green-soft)}
+.detail-text{margin-top:5px;color:var(--ink-soft);font-size:10px;line-height:1.55}
+.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px 10px;margin-top:6px}
+.detail-grid div{min-width:0}
+.detail-grid span{display:block;color:var(--muted);font-size:9px;font-weight:700}
+.detail-grid p{margin:1px 0 0;color:var(--ink-soft);font-size:10px;line-height:1.45}
+.detail-foot{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-top:6px;color:var(--muted);font-size:9px}
+.detail-foot code{padding:1px 5px;color:var(--ink-soft);font:9px var(--mono);background:#edf2f8;border-radius:4px}
+.detail-empty{padding:14px;color:var(--muted);font-size:10px;text-align:center;background:#f8fafd;border:1px dashed var(--line);border-radius:8px}
+.trial-select{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.trial-pill{min-height:25px;padding:0 8px;color:var(--muted);font-size:9px;font-weight:700;background:#f4f6fb;border:1px solid var(--line);border-radius:7px}
+.trial-pill.is-active{color:#fff;background:var(--indigo);border-color:var(--indigo)}
+.trial-inputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.trial-inputs .field input{font-family:var(--mono);font-weight:700}
+.quote-inputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.quote-results{display:grid;gap:6px;margin-top:10px}
+.quote-row{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:31px;padding:6px 10px;background:#f8fafd;border:1px solid #edf1f7;border-radius:8px}
+.quote-row span{color:var(--ink-soft);font-size:10px;font-weight:700}
+.quote-row b{color:var(--ink);font:700 11px var(--mono);white-space:nowrap}
+.quote-row.hi{background:var(--green-soft);border-color:#ccebdd}
+.quote-row.hi span,.quote-row.hi b{color:#0f5132}
+.quote-detail{margin-top:10px;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.quote-detail summary{padding:7px 10px;color:var(--ink-soft);font-size:10px;font-weight:750;background:#f5f7fb;cursor:pointer}
+.quote-detail .quote-results{margin:0;padding:8px;border-top:1px solid var(--line);background:#fff}
+.quote-detail .quote-row{min-height:27px;padding:5px 8px;font-size:9px}
+.quote-detail .quote-row span{font-size:9px}
+.quote-detail .quote-row b{font-size:10px}
+.tier-grid{display:grid;gap:6px;margin-top:8px}
+.tier-row{display:grid;grid-template-columns:1fr 58px 58px 70px 32px;gap:5px;align-items:center;padding:6px;border:1px solid var(--line);border-radius:8px;background:#fbfcfe}
+.tier-row input{width:100%;min-height:26px;padding:3px 6px;font-size:10px;background:#fff;border:1px solid #d8dfea;border-radius:6px;outline:none}
+.plan-tabs{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px}
+.plan-tab{min-height:26px;padding:0 9px;color:var(--muted);font-size:9px;font-weight:700;background:#fff;border:1px solid var(--line);border-radius:7px}
+.plan-tab.is-active{color:#fff;background:var(--indigo);border-color:var(--indigo)}
+.rule-subtabs{display:flex;gap:4px;margin-bottom:10px}
+.rule-subtabs .sub-tab{flex:1}
+.toast-root{position:fixed;right:20px;bottom:20px;z-index:60;display:grid;gap:8px}
+.toast{padding:9px 13px;color:#fff;font-size:11px;font-weight:700;background:#172033;border-radius:9px;box-shadow:0 10px 26px rgba(13,21,38,.2)}
+input[type=file]{display:none}
+@media(max-width:1150px){.studio{grid-template-columns:1fr;height:auto}.left-panel,.right-panel{height:auto;min-height:0}.left-body{max-height:none}.right-grid{grid-template-columns:1fr}.device-col{order:1}.snapshot-col{order:2}}
+@media(max-width:520px){.topbar{height:auto;padding:10px 12px;flex-wrap:wrap}.top-actions{overflow:auto;max-width:100%}.studio{padding:12px}.kv-grid,.trial-inputs,.detail-grid{grid-template-columns:1fr}.route-row{grid-template-columns:44px 1fr 1fr}.route-row label:last-of-type,.route-row .chk{display:none}}
+/* Indigo light workbench */
+:root{--accent:var(--indigo);--accent-strong:var(--indigo-strong);--accent-soft:var(--indigo-soft);--soft-2:#eef1f6;--amber:#b45309;--amber-soft:#fff7ed}
+input[type=checkbox]{accent-color:var(--indigo)}
+.kv-grid .kv.span-2{grid-column:1/-1}
+.kv b{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.45;overflow-wrap:anywhere}
+.studio{grid-template-columns:minmax(480px,660px) minmax(0,1fr);gap:18px;max-width:1800px;min-height:calc(100vh - 58px);padding:18px 20px 26px}
+.left-panel,.right-panel{height:calc(100vh - 94px);min-height:640px}
+.right-panel{position:relative}
+.right-head{padding:16px 112px 16px 20px;background:#fff;border-bottom:1px solid var(--line);border-radius:15px 15px 0 0}
+.right-head h1{font-size:20px;font-weight:760;letter-spacing:-.02em}
+.right-head .sub{margin-top:3px;color:var(--muted);font-size:11px}
+/* Scheme selectors and detail blocks */
+.scheme-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.scheme-tab{min-height:32px;padding:0 14px;color:var(--indigo-strong);font:700 11px var(--font);background:#fff;border:1px solid var(--line);border-radius:10px;transition:background .14s ease,border-color .14s ease,box-shadow .14s ease,color .14s ease}
+.scheme-tab:hover{color:var(--indigo-strong);background:var(--indigo-soft);border-color:#c9d1fb}
+.scheme-tab.is-active{color:#fff;background:var(--indigo);border-color:var(--indigo);box-shadow:0 5px 14px rgba(79,91,213,.18)}
+.scheme-tab[data-add-scheme]{color:var(--indigo-strong);border-style:dashed;background:var(--indigo-soft)}
+.scheme-range{display:flex;align-items:center;gap:8px;margin:-2px 0 10px;padding:7px 10px;color:var(--muted);font-size:11px;background:var(--soft);border:1px solid var(--line);border-radius:8px}
+.scheme-range b{color:var(--ink);font-weight:700}
+.scheme-range em{margin-left:auto;color:var(--red);font-style:normal;font-weight:700}
+.scheme-range.warn{color:var(--amber);background:var(--amber-soft);border-color:#f0d2a8}
+.scheme-details{margin-top:12px;overflow:hidden;background:#fff;border:1px solid var(--line);border-radius:10px}
+.scheme-details summary{padding:9px 12px;color:var(--ink-soft);font-size:11px;font-weight:700;background:var(--soft);cursor:pointer}
+.scheme-detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;padding:10px 12px;border-top:1px solid var(--line)}
+.scheme-detail-grid span{display:block;color:var(--muted);font-size:10px;font-weight:700}
+.scheme-detail-grid p{margin:2px 0 0;color:var(--ink-soft);font-size:12px;line-height:1.5}
+/* Readonly plan cards */
+.readonly-plan-list{display:grid;gap:8px}
+.readonly-plan{padding:12px;background:var(--soft);border:1px solid #efeff2;border-radius:11px}
+.readonly-plan.is-current{background:var(--indigo-soft);border-color:#c9d1fb}
+.readonly-plan-head{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:8px}
+.readonly-plan-head b{color:var(--ink);font-size:13px;font-weight:700}
+.readonly-plan-head .detail-badge{margin-left:auto}
+.readonly-plan-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 12px}
+.readonly-plan-grid div{min-width:0}
+.readonly-plan-grid span{display:block;color:var(--muted);font-size:10px;font-weight:700}
+.readonly-plan-grid b{display:block;margin-top:1px;color:var(--ink-soft);font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.readonly-tiers{margin-top:8px;padding-top:8px;border-top:1px solid rgba(23,32,51,.08);color:var(--ink-soft);font-size:11px;line-height:1.5}
+/* Wider editable cells for table forms */
+td input,td select{min-width:110px}
+td textarea{min-width:230px}
+/* Preview collapse control */
+.preview-toggle{position:absolute;top:14px;right:16px;z-index:6;display:inline-flex;align-items:center;gap:4px;min-height:30px;padding:0 10px;color:var(--indigo-strong);font:700 11px var(--font);background:#fff;border:1px solid #d8ddfb;border-radius:9px;box-shadow:0 2px 8px rgba(79,91,213,.1);transition:background .16s ease,border-color .16s ease,box-shadow .16s ease}
+.preview-toggle:hover{background:var(--indigo-soft);border-color:#b9c2f8;box-shadow:0 4px 12px rgba(79,91,213,.14)}
+.preview-toggle-icon{display:inline-block;font:700 15px/1 var(--mono);transition:transform .18s ease}
+.studio.preview-ussd{grid-template-columns:minmax(480px,1fr) 384px;max-width:none;gap:12px}
+.studio.preview-ussd .right-panel{overflow:visible}
+.studio.preview-ussd .right-head{display:none}
+.studio.preview-ussd .right-grid{display:block;padding:58px 16px 20px;overflow:auto}
+.studio.preview-ussd .snapshot-col{display:none}
+.studio.preview-ussd .device-col{min-height:0}
+.studio.preview-collapsed{grid-template-columns:minmax(0,1fr) 44px;max-width:none;gap:12px}
+.studio.preview-collapsed .right-panel{height:calc(100vh - 94px);min-height:640px;overflow:visible;background:linear-gradient(180deg,#f6f8ff,#eef0ff);border-color:#d8ddfb;box-shadow:none}
+.studio.preview-collapsed .right-head,.studio.preview-collapsed .right-grid{display:none}
+.studio.preview-collapsed .preview-toggle{top:14px;right:auto;left:50%;flex-direction:column;width:36px;min-height:0;padding:8px 0;gap:5px;transform:translateX(-50%);border-radius:10px;background:#fff;box-shadow:0 4px 12px rgba(79,91,213,.12)}
+.studio.preview-collapsed .preview-toggle-icon{transform:rotate(180deg)}
+.studio.preview-collapsed .preview-toggle-text{font-size:10px;letter-spacing:.12em;writing-mode:vertical-rl;text-orientation:mixed}
+@media(max-width:1150px){.studio{grid-template-columns:1fr;height:auto;padding:18px}.left-panel,.right-panel{height:auto;min-height:640px}.right-grid{grid-template-columns:1fr}.studio.preview-ussd{grid-template-columns:minmax(0,1fr) 350px;gap:10px;padding:18px 12px 26px}.studio.preview-collapsed{grid-template-columns:minmax(0,1fr) 44px;gap:10px;padding:18px 12px 26px}.studio.preview-collapsed .right-panel{height:calc(100vh - 94px);min-height:0}}
+@media(max-width:640px){.topbar{height:auto;padding:10px 14px;flex-wrap:wrap;gap:10px}.studio{padding:12px;gap:12px}.right-head{padding:14px 102px 14px 14px}.right-head h1{font-size:18px}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+    <span class="brand-copy"><strong>上线交付_配置平台</strong><small id="brand-sub"></small></span>
+  </div>
+  <div class="top-actions">
+    <span class="chip" id="status-chip"></span>
+    <button type="button" class="btn" id="btn-reset">恢复示例</button>
+    <div class="export-group">
+      <button type="button" class="btn" id="btn-export-html">导出原型</button>
+      <button type="button" class="btn" id="btn-export-prd">导出 PRD</button>
+      <button type="button" class="btn primary" id="btn-export-json">导出 JSON</button>
+    </div>
+    <label class="btn" for="file-import">导入 JSON</label>
+    <input type="file" id="file-import" accept=".json,application/json">
+    <input type="file" id="file-brd" accept=".txt,.md,.markdown,.json,.csv,.xml,.html,.htm,.doc,.docx">
+  </div>
+</header>
+<main class="studio">
+  <section class="panel left-panel" aria-label="配置面板">
+    <div class="intake-box" id="intake-box">
+      <input type="url" id="intake-url" placeholder="输入 Wiki 链接 / BRD 地址">
+      <button type="button" class="btn sm primary" id="btn-intake-url">获取</button>
+      <button type="button" class="btn sm" id="btn-intake-file">导入文档</button>
+      <span class="intake-status" id="intake-status"></span>
+    </div>
+    <div class="left-head">
+      <div class="left-tabs" role="tablist">
+        <button type="button" class="left-tab is-active" data-left="journey">用户旅程</button>
+        <button type="button" class="left-tab" data-left="product">产品信息</button>
+        <button type="button" class="left-tab" data-left="rules">规则试算</button>
+      </div>
+    </div>
+    <div class="prompt-box">
+      <textarea id="prompt-input" rows="2" placeholder="输入修改要求"></textarea>
+      <div class="prompt-actions">
+        <button type="button" class="btn sm ghost" id="btn-sample">示例</button>
+        <span class="spacer"></span>
+        <button type="button" class="send-btn" id="btn-prompt-run" aria-label="生成配置"><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+      </div>
+    </div>
+    <div class="left-body" id="left-body"></div>
+  </section>
+  <section class="panel right-panel" id="right-panel" aria-label="交付预览">
+    <button type="button" class="preview-toggle" id="preview-toggle" data-preview-toggle="1" aria-controls="right-panel" aria-expanded="true" aria-label="收起预览" title="收起为 USSD 预览"><span class="preview-toggle-icon" aria-hidden="true">›</span><span class="preview-toggle-text">收起预览</span></button>
+    <div class="right-head" id="right-head"></div>
+    <div class="right-grid" id="right-grid"></div>
+  </section>
+</main>
+<div class="toast-root" id="toast-root"></div>
+<script>
+(() => {
+'use strict';
+
+const STORE='launch-studio-v4';
+const TYPES=['费用','回收','额度','到期','利率','罚息'];
+const ALG_TEMPLATES={
+ '费用':{naturalLanguage:'按借款本金乘以服务费费率计算固定服务费',expression:'principal * feeRate',resultLabel:'固定服务费',rounding:'2',unit:'XAF',variables:{rows:[{key:'principal',label:'借款本金',default:'10000',unit:'XAF'},{key:'feeRate',label:'服务费费率',default:'0.10',unit:'比例'}]}},
+ '回收':{naturalLanguage:'取合格到期剩余应收与可用话费余额中的较小值作为本次回收金额',expression:'min(dueRemaining, walletBalance)',resultLabel:'本次回收金额',rounding:'2',unit:'XAF',variables:{rows:[{key:'dueRemaining',label:'合格到期剩余应收',default:'12000',unit:'XAF'},{key:'walletBalance',label:'可用话费余额',default:'8500',unit:'XAF'}]}},
+ '额度':{naturalLanguage:'可用授信等于总授信额度减去未结清借款',expression:'tcl - outstanding',resultLabel:'可用授信 ACL',rounding:'2',unit:'XAF',variables:{rows:[{key:'tcl',label:'总授信额度 TCL',default:'50000',unit:'XAF'},{key:'outstanding',label:'未结清借款',default:'12000',unit:'XAF'}]}},
+ '到期':{naturalLanguage:'到期日等于放款日期加上借款期限天数',expression:'disburseDate + tenorDays',resultLabel:'到期日',rounding:'none',unit:'',variables:{rows:[{key:'disburseDate',label:'放款日期',default:'2026-09-06',unit:'YYYY-MM-DD'},{key:'tenorDays',label:'借款期限',default:'7',unit:'天'}]}},
+ '利率':{naturalLanguage:'按借款本金、日利率与计息天数计算利息金额',expression:'principal * dailyRate * tenorDays',resultLabel:'利息金额',rounding:'2',unit:'XAF',variables:{rows:[{key:'principal',label:'借款本金',default:'10000',unit:'XAF'},{key:'dailyRate',label:'日利率',default:'0.0006',unit:'比例'},{key:'tenorDays',label:'计息天数',default:'7',unit:'天'}]}},
+ '罚息':{naturalLanguage:'按逾期金额、罚息日利率与逾期天数计算罚息',expression:'overdueAmount * penaltyRate * overdueDays',resultLabel:'逾期罚息',rounding:'2',unit:'XAF',variables:{rows:[{key:'overdueAmount',label:'逾期本金',default:'10000',unit:'XAF'},{key:'penaltyRate',label:'罚息日利率',default:'0.0011',unit:'比例'},{key:'overdueDays',label:'逾期天数',default:'3',unit:'天'}]}}
+};
+const SAMPLES={
+ journey:'入口：*222#；主菜单文案：MTN Plus bundles: 1. 1GB Daily 500U；新增 2 级节点「Pay with Airtime」，返回主菜单',
+ product:'OPCO：MTN Cameroon（喀麦隆）；OPCO Code：CMR；产品名称：Y’ello Credit · Bundle Completion；代码：YC_BUNDLE；入口：*222#；币种 XAF；版本 V2.0；期限：无固定期限（建议当天划扣）；负责人 康小满。通知：Shortfall Offer、Shortfall 成功、套餐激活成功、Fallback Offer、Fallback 成功、无资格或 ACL 为 0、交易处理中、交易失败。异常：AIR 余额查询失败或超时、GetLoanEligibility 失败或超时、用户无资格或 ACL 为 0。',
+ rules:'无固定期限（当天划扣），服务费 10%，不计息，罚息 0%，金额向下取整；Shortfall 按套餐资金缺口补足，Fallback 按 ACL 提供较小话费贷款'
+};
+const PROMPT_PLACEHOLDERS={
+ journey:'描述入口、菜单文案、节点、选项与返回关系',
+ product:'描述 OPCO、产品属性、通知文案与异常场景',
+ rules:'描述服务费、借款期限、计息、罚息与舍入口径（如服务费 10%、无固定期限、罚息 0%）'
+};
+const DEFAULT_CONFIG={
+ "moduleEnabled": {
+  "A": true,
+  "B": true,
+  "C": true,
+  "D": true,
+  "E": true
+ },
+ "productProfile": {
+  "opco": "MTN Cameroon（喀麦隆）",
+  "opcoCode": "CMR",
+  "productName": "Y’ello Credit · Bundle Completion",
+  "productCode": "YC_BUNDLE",
+  "entry": "*222# → Pay with Airtime",
+  "version": "V2.0",
+  "environment": "TEST",
+  "currency": "XAF",
+  "timezone": "Africa/Douala",
+  "owner": "康小满",
+  "approver": "杜硕闻 / Meloli Johnson / 业务·产品·研发",
+  "effectiveDate": "待定",
+  "status": "待评审",
+  "sourcePrd": "康小满《20260903 喀麦隆 Y’ello Credit & LMS：Bundle Completion PRD》V1.0 / V2.0；关联主 PRD（20260830 喀麦隆 & LMS Y’ello Credit 产品需求文档）与 SRS-V0.8 Bundle Completion with XtraCredit",
+  "amountSource": "主 PRD 授信额度（TCL / ACL）、本次套餐价格与套餐可用余额",
+  "minAmount": "",
+  "maxAmount": "",
+  "tenorDays": 0,
+  "feeSource": "主 PRD 产品要素：借款本金 10% 服务费（比例可配置）；补足借款按实际借款本金计费",
+  "serviceFeeText": "按实际借款本金 10% 计收服务费（比例可配置）；金额小数向下取整；500U 本金 / 50U 费用仅为示例",
+  "repaymentOrder": "按主 PRD 约定的还款顺序"
+ },
+ "journey": {
+  "channels": {
+   "rows": [
+    {
+     "channel": "USSD 套餐购买短码",
+     "code": "*222#",
+     "path": "Bundle Menu → Payment Method",
+     "scope": "MTN Plus 及 *123*11# / *123*10# / *157# / *167# / *220# 等套餐短码",
+     "enabled": true
+    },
+    {
+     "channel": "交互式 USSD Push",
+     "code": "PUSH_TYPE=3",
+     "path": "Shortfall / Fallback Confirmation",
+     "scope": "余额不足确认；输入经 GET /api/v1/ussd/airtime 回传",
+     "enabled": true
+    },
+    {
+     "channel": "SMS 通知",
+     "code": "SMSC SMPP",
+     "path": "Shortfall / Fallback 贷款结果",
+     "scope": "贷款金额、费用、总债务与到期信息",
+     "enabled": true
+    }
+   ]
+  },
+  "trees": {
+   "rows": [
+    {
+     "treeId": "T_SF_01",
+     "title": "Shortfall 补足贷款",
+     "entryCode": "*222#",
+     "enabled": true,
+     "nodes": {
+      "rows": [
+       {
+        "nodeId": "T_SF_01",
+        "level": 1,
+        "parentId": "",
+        "code": "*222#",
+        "type": "主菜单",
+        "label": "MTN Plus bundles: 1. 1GB Daily - 500U",
+        "nextNodeId": "",
+        "enabled": true,
+        "options": {
+         "rows": [
+          {
+           "key": "1",
+           "label": "1GB Daily 500U",
+           "nextNodeId": "T_SF_02",
+           "enabled": true
+          }
+         ]
+        }
+       },
+       {
+        "nodeId": "T_SF_02",
+        "level": 2,
+        "parentId": "T_SF_01",
+        "code": "*222# → 1",
+        "type": "支付方式",
+        "label": "1GB Daily - 500U. Pay with: 1. Airtime",
+        "nextNodeId": "",
+        "enabled": true,
+        "options": {
+         "rows": [
+          {
+           "key": "1",
+           "label": "Pay with Airtime",
+           "nextNodeId": "T_SF_03",
+           "enabled": true
+          }
+         ]
+        }
+       },
+       {
+        "nodeId": "T_SF_03",
+        "level": 3,
+        "parentId": "T_SF_02",
+        "code": "PUSH_TYPE=3",
+        "type": "Push 确认",
+        "label": "Insufficient airtime balance (100U). Borrow 400U to complete your 1GB Daily 500U bundle. Fee 40U, total to repay 440U. 1: Confirm 2: Cancel",
+        "nextNodeId": "",
+        "enabled": true,
+        "options": {
+         "rows": [
+          {
+           "key": "1",
+           "label": "Confirm",
+           "nextNodeId": "T_SF_04",
+           "enabled": true
+          },
+          {
+           "key": "2",
+           "label": "Cancel",
+           "nextNodeId": "T_SF_05",
+           "enabled": true
+          }
+         ]
+        }
+       },
+       {
+        "nodeId": "T_SF_04",
+        "level": 4,
+        "parentId": "T_SF_03",
+        "code": "result",
+        "type": "结果页",
+        "label": "Bundle activated. Loan of 400U credited to your airtime account; fee 40U, total to repay 440U. Repay from your next airtime recharge or MoMo auto-debit. You will receive SMS notifications.",
+        "nextNodeId": "",
+        "enabled": true,
+        "options": {
+         "rows": []
+        }
+       },
+       {
+        "nodeId": "T_SF_05",
+        "level": 4,
+        "parentId": "T_SF_03",
+        "code": "result",
+        "type": "结果页",
+        "label": "Cancelled or session timed out. No loan was created, no debt was added and your bundle was not purchased.",
+        "nextNodeId": "",
+        "enabled": true,
+        "options": {
+         "rows": []
+        }
+       }
+      ]
+     }
+    },
+    {
+     "treeId": "T_FB_01",
+     "title": "Fallback 话费贷款",
+     "entryCode": "*222#",
+     "enabled": true,
+     "nodes": {
+      "rows": [
+       {
+        "nodeId": "T_FB_01",
+        "level": 1,
+        "parentId": "",
+        "code": "*222#",
+        "type": "主菜单",
+        "label": "MTN Plus bundles: 1. 2GB Weekly - 1500U",
+        "nextNodeId": "",
+        "enabled": true,
+        "options": {
+         "rows": [
+          {
+           "key": "1",
+           "label": "2GB Weekly 1500U",
+           "nextNodeId": "T_FB_02",
+           "enabled": true
+          }
+         ]
+        }
+       },
+       {
+        "nodeId": "T_FB_02",
+        "level": 2,
+        "parentId": "T_FB_01",
+        "code": "*222# → 1",
+        "type": "支付方式",
+        "label": "2GB Weekly - 1500U. Pay with: 1. Airtime",
+        "nextNodeId": "",
+        "enabled": true,
+        "options": {
+         "rows": [
+          {
+           "key": "1",
+           "label": "Pay with Airtime",
+           "nextNodeId": "T_FB_03",
+           "enabled": true
+          }
+         ]
+        }
+       },
+       {
+        "nodeId": "T_FB_03",
+        "level": 3,
+        "parentId": "T_FB_02",
+        "code": "PUSH_TYPE=3",
+        "type": "Push 确认（Fallback）",
+        "label": "Insufficient balance for this bundle. You can get a smaller airtime loan of 800U. Fee 80U, total to repay 880U. Your bundle will NOT be purchased automatically. 1: Take Max Loan (ACL) 2: Cancel",
+        "nextNodeId": "",
+        "enabled": true,
+        "options": {
+         "rows": [
+          {
+           "key": "1",
+           "label": "Take Max Loan (ACL)",
+           "nextNodeId": "T_FB_04",
+           "enabled": true
+          },
+          {
+           "key": "2",
+           "label": "Cancel",
+           "nextNodeId": "T_FB_05",
+           "enabled": true
+          }
+         ]
+        }
+       },
+       {
+        "nodeId": "T_FB_04",
+        "level": 4,
+        "parentId": "T_FB_03",
+        "code": "result",
+        "type": "结果页",
+        "label": "Airtime loan of 800U credited to your airtime account (fee 80U, total to repay 880U). Repay from your next airtime recharge or MoMo auto-debit. Your original bundle was not purchased.",
+        "nextNodeId": "",
+        "enabled": true,
+        "options": {
+         "rows": []
+        }
+       },
+       {
+        "nodeId": "T_FB_05",
+        "level": 4,
+        "parentId": "T_FB_03",
+        "code": "result",
+        "type": "结果页",
+        "label": "Cancelled or session timed out. No loan was created and no bundle was purchased.",
+        "nextNodeId": "",
+        "enabled": true,
+        "options": {
+         "rows": []
+        }
+       }
+      ]
+     }
+    },
+    {
+     "treeId": "T_NE_01",
+     "title": "无资格 / 额度不足",
+     "entryCode": "*222#",
+     "enabled": true,
+     "nodes": {
+      "rows": [
+       {
+        "nodeId": "T_NE_01",
+        "level": 1,
+        "parentId": "",
+        "code": "*222#",
+        "type": "主菜单",
+        "label": "MTN Plus bundles: 1. 1GB Daily - 500U",
+        "nextNodeId": "",
+        "enabled": true,
+        "options": {
+         "rows": [
+          {
+           "key": "1",
+           "label": "1GB Daily 500U",
+           "nextNodeId": "T_NE_02",
+           "enabled": true
+          }
+         ]
+        }
+       },
+       {
+        "nodeId": "T_NE_02",
+        "level": 2,
+        "parentId": "T_NE_01",
+        "code": "*222# → 1",
+        "type": "支付方式",
+        "label": "1GB Daily - 500U. Pay with: 1. Airtime",
+        "nextNodeId": "",
+        "enabled": true,
+        "options": {
+         "rows": [
+          {
+           "key": "1",
+           "label": "Pay with Airtime",
+           "nextNodeId": "T_NE_03",
+           "enabled": true
+          }
+         ]
+        }
+       },
+       {
+        "nodeId": "T_NE_03",
+        "level": 3,
+        "parentId": "T_NE_02",
+        "code": "result",
+        "type": "结果页",
+        "label": "Sorry, you are not eligible for a loan right now (ACL = 0). No loan was created and your bundle was not purchased.",
+        "nextNodeId": "",
+        "enabled": true,
+        "options": {
+         "rows": []
+        }
+       }
+      ]
+     }
+    }
+   ]
+  }
+ },
+ "algorithms": {
+  "rows": [
+   {
+    "id": "ALG-01",
+    "name": "套餐资金缺口算法",
+    "type": "额度",
+    "condition": "收到 Failed Bundle Purchase RTN 且套餐可用余额 B < 套餐价格 P",
+    "params": "max(P − B, 0)",
+    "priority": "1",
+    "active": true,
+    "source": "Bundle Completion PRD 4.2.5 / 4.1",
+    "naturalLanguage": "套餐资金缺口等于套餐价格减去套餐可用余额（MA + DA86），余额不足时即 Shortfall Amount",
+    "formulaSpec": {
+     "expression": "max(bundlePrice - availableBalance, 0)",
+     "resultLabel": "套餐资金缺口 Shortfall",
+     "rounding": "2",
+     "unit": "XAF",
+     "variables": {
+      "rows": [
+       {
+        "key": "bundlePrice",
+        "label": "套餐价格 P",
+        "default": "500",
+        "unit": "XAF"
+       },
+       {
+        "key": "availableBalance",
+        "label": "套餐可用余额 B（MA + DA86）",
+        "default": "100",
+        "unit": "XAF"
+       }
+      ]
+     }
+    }
+   },
+   {
+    "id": "ALG-02",
+    "name": "套餐可用余额算法",
+    "type": "额度",
+    "condition": "收到余额不足 RTN 后计算本次套餐可用余额",
+    "params": "B = MA 主账户余额 + DA86 可消费余额",
+    "priority": "2",
+    "active": true,
+    "source": "Bundle Completion PRD V2.0 / 4.1 / 4.2.5",
+    "naturalLanguage": "套餐可用余额等于 MA 主账户余额加 DA86 可消费余额（V2.0 / 4.2.5）；计算 MA+DA 时不能扣减 DA86 到 1，也不把 DA86 剩余可消费余额当作贷款本金债务。",
+    "formulaSpec": {
+     "expression": "maBalance + da86Balance",
+     "resultLabel": "套餐可用余额 B",
+     "rounding": "2",
+     "unit": "XAF",
+     "variables": {
+      "rows": [
+       {
+        "key": "maBalance",
+        "label": "MA 主账户余额",
+        "default": "100",
+        "unit": "XAF"
+       },
+       {
+        "key": "da86Balance",
+        "label": "DA86 可消费余额",
+        "default": "0",
+        "unit": "XAF"
+       }
+      ]
+     }
+    }
+   },
+   {
+    "id": "ALG-03",
+    "name": "可用授信算法（ACL）",
+    "type": "额度",
+    "condition": "准入与授信计算",
+    "params": "ACL = TCL - 未结清借款",
+    "priority": "3",
+    "active": true,
+    "source": "Bundle Completion PRD / 资格校验",
+    "naturalLanguage": "可用授信等于总授信额度减去未结清借款",
+    "formulaSpec": {
+     "expression": "tcl - outstanding",
+     "resultLabel": "可用授信 ACL",
+     "rounding": "2",
+     "unit": "XAF",
+     "variables": {
+      "rows": [
+       {
+        "key": "tcl",
+        "label": "总授信额度 TCL",
+        "default": "5000",
+        "unit": "XAF"
+       },
+       {
+        "key": "outstanding",
+        "label": "未结清借款",
+        "default": "1000",
+        "unit": "XAF"
+       }
+      ]
+     }
+    }
+   },
+   {
+    "id": "ALG-04",
+    "name": "贷款费用算法",
+    "type": "费用",
+    "condition": "确认贷款金额后计算贷款费用",
+    "params": "费用 = 贷款本金 × 服务费费率",
+    "priority": "4",
+    "active": true,
+    "source": "主 PRD 产品要素（服务费 10%，比例可配置）",
+    "naturalLanguage": "按实际借款本金乘以服务费费率计算贷款费用（服务费 10%，比例可配置；小数向下取整）",
+    "formulaSpec": {
+     "expression": "principal * feeRate",
+     "resultLabel": "贷款费用",
+     "rounding": "2",
+     "unit": "XAF",
+     "variables": {
+      "rows": [
+       {
+        "key": "principal",
+        "label": "贷款本金",
+        "default": "500",
+        "unit": "XAF"
+       },
+       {
+        "key": "feeRate",
+        "label": "服务费费率",
+        "default": "0.10",
+        "unit": "比例"
+       }
+      ]
+     }
+    }
+   },
+   {
+    "id": "ALG-05",
+    "name": "贷款应还总额算法",
+    "type": "费用",
+    "condition": "确认贷款金额与服务费后计算到期应还总额",
+    "params": "到期应还总额 = 贷款本金 + 贷款费用",
+    "priority": "5",
+    "active": true,
+    "source": "主 PRD 应还口径 + Bundle Completion PRD 4.6.2",
+    "naturalLanguage": "贷款应还总额等于贷款本金加贷款费用（小数向下取整）",
+    "formulaSpec": {
+     "expression": "principal + principal * feeRate",
+     "resultLabel": "到期应还总额",
+     "rounding": "2",
+     "unit": "XAF",
+     "variables": {
+      "rows": [
+       {
+        "key": "principal",
+        "label": "贷款本金",
+        "default": "500",
+        "unit": "XAF"
+       },
+       {
+        "key": "feeRate",
+        "label": "服务费费率",
+        "default": "0.10",
+        "unit": "比例"
+       }
+      ]
+     }
+    }
+   },
+   {
+    "id": "ALG-06",
+    "name": "贷款到期日算法",
+    "type": "到期",
+    "condition": "贷款发放成功后生成到期日",
+    "params": "到期日 = 放款日期 + 借款期限",
+    "priority": "6",
+    "active": true,
+    "source": "主 PRD 产品要素（借款期限目前没有固定期限，建议当天划扣）",
+    "naturalLanguage": "到期日等于放款日期加上借款期限天数；无固定期限时按当天划扣（0 天）",
+    "formulaSpec": {
+     "expression": "disburseDate + tenorDays",
+     "resultLabel": "到期日",
+     "rounding": "none",
+     "unit": "",
+     "variables": {
+      "rows": [
+       {
+        "key": "disburseDate",
+        "label": "放款日期",
+        "default": "2026-09-03",
+        "unit": "YYYY-MM-DD"
+       },
+       {
+        "key": "tenorDays",
+        "label": "借款期限",
+        "default": "0",
+        "unit": "天"
+       }
+      ]
+     }
+    }
+   }
+  ],
+  "feeTrial": {
+   "selectedSchemeId": "SCH-SHORTFALL",
+   "selectedPlanId": "PLAN-SF-ONTIME",
+   "trialInputs": {
+    "amount": "500",
+    "days": "0",
+    "overdueDays": "0",
+    "remainingPrincipal": "500"
+   },
+   "schemes": {
+    "rows": [
+     {
+      "schemeId": "SCH-SHORTFALL",
+      "name": "Shortfall Loan（补足贷款）",
+      "isDefault": true,
+      "enabled": true,
+      "purpose": "补足原套餐购买所需资金；LMS 放款成功后带扣费订购原套餐",
+      "disbursementTarget": "DA 86 可消费话费账户；本金记 DA 667、费用记 DA 668",
+      "amountMin": "",
+      "amountMax": "",
+      "withdrawalRule": "金额 = 套餐资金缺口 P − B；ACL 覆盖 Shortfall 时提供；须用户确认后发放；以最终确认规则为准",
+      "feeBasis": "实际放款本金",
+      "concurrency": "同一确认或请求重发不产生第二笔贷款；放款结果未知时不再发起新贷款",
+      "ruleRef": "Bundle Completion PRD 4.2.6",
+      "plans": {
+       "rows": [
+        {
+         "planId": "PLAN-SF-ONTIME",
+         "name": "无固定期限（当天划扣） · 服务费 10%（示例）",
+         "isDefault": true,
+         "tenorDays": 0,
+         "gracePeriodDays": 0,
+         "serviceFeeMode": "percentage_of_principal",
+         "serviceFeeRate": 10,
+         "rounding": "round_down",
+         "interestMode": "none",
+         "interestRate": 0,
+         "interestBasis": "principal",
+         "interestTiers": {
+          "rows": []
+         },
+         "amountTiers": {
+          "rows": []
+         },
+         "penaltyMode": "none",
+         "penaltyBasis": "remaining_principal",
+         "oneTimePenaltyRate": 0,
+         "dailyPenaltyRate": 0,
+         "penaltyTiers": {
+          "rows": []
+         },
+         "principalRatio": 100,
+         "feeRatio": 100,
+         "autoDebitCycleDays": 1
+        }
+       ]
+      }
+     },
+     {
+      "schemeId": "SCH-FALLBACK",
+      "name": "Fallback Airtime Loan（话费贷款）",
+      "isDefault": false,
+      "enabled": true,
+      "purpose": "余额不足且 ACL 不能覆盖 Shortfall 时，提供较小话费贷款；不自动购买原套餐",
+      "disbursementTarget": "DA 86 可消费话费账户；本金记 DA 667、费用记 DA 668",
+      "amountMin": "",
+      "amountMax": "",
+      "withdrawalRule": "提供 ACL 内可借金额（Take Max Loan (ACL)）；用户接受后才放款；本分支不调用 CSM 订购",
+      "feeBasis": "实际放款本金",
+      "concurrency": "同一确认不产生第二笔贷款；不因 Shortfall 失败自动触发",
+      "ruleRef": "Bundle Completion PRD 4.2.7 / 4.2.8",
+      "plans": {
+       "rows": [
+        {
+         "planId": "PLAN-FB-ONTIME",
+         "name": "无固定期限（当天划扣） · Fallback 按 ACL 放款（示例）",
+         "isDefault": true,
+         "tenorDays": 0,
+         "gracePeriodDays": 0,
+         "serviceFeeMode": "percentage_of_principal",
+         "serviceFeeRate": 10,
+         "rounding": "round_down",
+         "interestMode": "none",
+         "interestRate": 0,
+         "interestBasis": "principal",
+         "interestTiers": {
+          "rows": []
+         },
+         "amountTiers": {
+          "rows": []
+         },
+         "penaltyMode": "none",
+         "penaltyBasis": "remaining_principal",
+         "oneTimePenaltyRate": 0,
+         "dailyPenaltyRate": 0,
+         "penaltyTiers": {
+          "rows": []
+         },
+         "principalRatio": 100,
+         "feeRatio": 100,
+         "autoDebitCycleDays": 1
+        }
+       ]
+      }
+     }
+    ]
+   }
+  }
+ },
+ "notifications": {
+  "rows": [
+   {
+    "id": "MSG-01",
+    "event": "Shortfall Offer",
+    "channel": "USSD",
+    "lang": "EN/FR",
+    "msgKey": "SHORTFALL_OFFER",
+    "text": "Insufficient airtime balance. Borrow {loanAmount} to complete your {bundleName} purchase. Fee {fee}, total to repay {totalRepayment}. Repay from your next airtime recharge or MoMo auto-debit. 1: Confirm 2: Cancel",
+    "variables": "bundleName, loanAmount, fee, totalRepayment",
+    "enabled": true
+   },
+   {
+    "id": "MSG-02",
+    "event": "Shortfall 成功",
+    "channel": "SMS",
+    "lang": "EN/FR",
+    "msgKey": "SHORTFALL_SUCCESS",
+    "text": "Y’ello Credit: a Shortfall Loan of {loanAmount} has been credited to your airtime account. Fee {fee}, total to repay {totalRepayment}. Due date {dueDate}. Please repay by the due date.",
+    "variables": "loanAmount, fee, totalRepayment, dueDate",
+    "enabled": true
+   },
+   {
+    "id": "MSG-03",
+    "event": "套餐激活成功",
+    "channel": "SMS",
+    "lang": "EN/FR",
+    "msgKey": "BUNDLE_ACTIVATED",
+    "text": "{bundleName} is now active. {allowance}, valid {validity}. Transaction {txnId} successful.",
+    "variables": "bundleName, allowance, validity, txnId",
+    "enabled": true
+   },
+   {
+    "id": "MSG-04",
+    "event": "Fallback Offer",
+    "channel": "USSD",
+    "lang": "EN/FR",
+    "msgKey": "FALLBACK_OFFER",
+    "text": "Insufficient balance for {bundleName}. You can get a smaller airtime loan of {loanAmount}. Fee {fee}, total to repay {totalRepayment}. Your bundle will not be purchased automatically. 1: Take Max Loan (ACL) 2: Cancel",
+    "variables": "bundleName, loanAmount, fee, totalRepayment",
+    "enabled": true
+   },
+   {
+    "id": "MSG-05",
+    "event": "Fallback 成功",
+    "channel": "SMS",
+    "lang": "EN/FR",
+    "msgKey": "FALLBACK_SUCCESS",
+    "text": "Y’ello Credit: an Airtime Loan of {loanAmount} has been credited to your airtime account. Fee {fee}, total to repay {totalRepayment}. Your original bundle was not purchased.",
+    "variables": "loanAmount, fee, totalRepayment",
+    "enabled": true
+   },
+   {
+    "id": "MSG-06",
+    "event": "无资格或 ACL 为 0",
+    "channel": "USSD",
+    "lang": "EN/FR",
+    "msgKey": "NOT_ELIGIBLE",
+    "text": "Sorry, you do not have enough available credit limit to complete this purchase. No loan was created and your bundle was not purchased.",
+    "variables": "",
+    "enabled": true
+   },
+   {
+    "id": "MSG-07",
+    "event": "交易处理中",
+    "channel": "SMS",
+    "lang": "EN/FR",
+    "msgKey": "TXN_PROCESSING",
+    "text": "Your request is being processed. Please do not submit again. You will receive a confirmation message shortly.",
+    "variables": "txnId",
+    "enabled": true
+   },
+   {
+    "id": "MSG-08",
+    "event": "交易失败",
+    "channel": "SMS",
+    "lang": "EN/FR",
+    "msgKey": "TXN_FAILED",
+    "text": "Your {item} request {txnId} failed: {reason}. Please try again later.",
+    "variables": "item, txnId, reason",
+    "enabled": true
+   }
+  ]
+ },
+ "exceptions": {
+  "rows": [
+   {
+    "code": "E-01",
+    "scene": "AIR 余额查询失败或超时",
+    "detect": "CSM 调用 AIR GetBalanceAndDate 失败或超时",
+    "action": "CIS/CSM 终止购买并提示服务暂不可用；不触发 Bundle Completion",
+    "notifyKey": "TXN_FAILED",
+    "related": "T_SF_02",
+    "retry": "不自动重试，提示用户稍后再试",
+    "level": "阻断"
+   },
+   {
+    "code": "E-02",
+    "scene": "GetLoanEligibility 失败或超时",
+    "detect": "资格/报价时 GetLoanEligibility 失败或超时",
+    "action": "不展示 Offer，不调用 GetLoans，结束本次补足",
+    "notifyKey": "TXN_FAILED",
+    "related": "T_SF_03",
+    "retry": "按配置重试，超限进入人工处理队列",
+    "level": "阻断"
+   },
+   {
+    "code": "E-03",
+    "scene": "用户无资格或 ACL 为 0",
+    "detect": "LMS 返回 NOT_ELIGIBLE 或 ACL = 0",
+    "action": "返回无贷款方案；不向 DA86 发放、不新增 DA667/668 债务、不调用 CSM 订购",
+    "notifyKey": "NOT_ELIGIBLE",
+    "related": "T_NE_03",
+    "retry": "不重试",
+    "level": "部分可继续"
+   },
+   {
+    "code": "E-04",
+    "scene": "Offer 过期",
+    "detect": "用户确认前 Offer 已过期",
+    "action": "拒绝原 Offer，要求重新调用 GetLoanEligibility / 重新查询资格",
+    "notifyKey": "TXN_FAILED",
+    "related": "T_SF_03",
+    "retry": "不沿用过期 Offer",
+    "level": "阻断"
+   },
+   {
+    "code": "E-05",
+    "scene": "用户拒绝、取消或超时",
+    "detect": "USSD 输入 Cancel、未确认退出或会话超时",
+    "action": "状态设为取消/超时；不创建贷款、不更新 Loan DA、不订购套餐、记录会话结束原因",
+    "notifyKey": "",
+    "related": "T_SF_05",
+    "retry": "不重试",
+    "level": "部分可继续"
+   },
+   {
+    "code": "E-06",
+    "scene": "GetLoans / 确认重复请求",
+    "detect": "同一确认或请求重发重复到达 GetLoans / 确认接口",
+    "action": "按幂等标识返回原交易状态；不重复创建贷款、不重复订购套餐",
+    "notifyKey": "TXN_PROCESSING",
+    "related": "T_SF_03",
+    "retry": "按幂等结果返回，不新建交易",
+    "level": "部分可继续"
+   },
+   {
+    "code": "E-07",
+    "scene": "用户确认时 ACL 发生变化",
+    "detect": "确认时重新校验发现 ACL 变化",
+    "action": "拒绝原 Offer，要求重新查询资格；不创建贷款、不订购",
+    "notifyKey": "TXN_FAILED",
+    "related": "T_SF_03",
+    "retry": "重新查询资格后再发起",
+    "level": "阻断"
+   },
+   {
+    "code": "E-08",
+    "scene": "AIR 贷款处理明确失败",
+    "detect": "LMS 调用 AIR UpdateBalanceAndDate 返回明确失败",
+    "action": "返回贷款失败，不调用 CSM 套餐订购接口",
+    "notifyKey": "TXN_FAILED",
+    "related": "T_SF_04",
+    "retry": "明确失败不自动重复提交",
+    "level": "阻断"
+   },
+   {
+    "code": "E-09",
+    "scene": "AIR 贷款处理结果未知",
+    "detect": "贷款发放调用超时或结果不明确",
+    "action": "交易进入 LOAN_PENDING，保留原操作关联并查询或对账确认；不重新创建一笔贷款",
+    "notifyKey": "TXN_PROCESSING",
+    "related": "T_SF_04",
+    "retry": "沿用原交易关联查询核实，不重新创建贷款",
+    "level": "补偿"
+   },
+   {
+    "code": "E-10",
+    "scene": "CSM 订购返回 1006 或请求超时",
+    "detect": "POST /morph/sdp/thirdparty-api/operations 返回 1006 或超时",
+    "action": "进入 BUNDLE_PENDING，使用原 clientTransactionId 调 getSubscriptionStatus；查询期间不得生成新贷款或套餐交易",
+    "notifyKey": "TXN_PROCESSING",
+    "related": "T_SF_04",
+    "retry": "沿用原 clientTransactionId 查询，不自动重复订购",
+    "level": "补偿"
+   },
+   {
+    "code": "E-11",
+    "scene": "CSM 返回明确失败",
+    "detect": "CSM subscribe 返回明确失败",
+    "action": "停止套餐处理并进入贷款补偿；分别保留贷款结果与套餐失败状态，不写成贷款未发生、不自动再发 Fallback",
+    "notifyKey": "TXN_FAILED",
+    "related": "T_SF_04",
+    "retry": "进入补偿处理，不自动重发新贷款或 Fallback",
+    "level": "补偿"
+   },
+   {
+    "code": "E-12",
+    "scene": "套餐成功但账本更新失败",
+    "detect": "CSM 套餐已成功但 LMS / 账本登记失败",
+    "action": "不重复订购，只重试账本更新",
+    "notifyKey": "",
+    "related": "T_SF_04",
+    "retry": "只重试账本更新，不重复订购",
+    "level": "补偿"
+   },
+   {
+    "code": "E-13",
+    "scene": "Fallback Airtime Loan 失败",
+    "detect": "AIR Fallback 放款明确失败",
+    "action": "返回失败；不调用 CSM subscribe，不自动转 Shortfall；原套餐未订购",
+    "notifyKey": "TXN_FAILED",
+    "related": "T_FB_04",
+    "retry": "不自动重试或转其他贷款",
+    "level": "阻断"
+   },
+   {
+    "code": "E-14",
+    "scene": "客户归属无法确定",
+    "detect": "GetOffers 返回归属不明确 / 无法确定",
+    "action": "不按 Mindigital 继续放款，保持待核实并保留原交易、RTN 与归属结果关联",
+    "notifyKey": "TXN_PROCESSING",
+    "related": "T_SF_03",
+    "retry": "核实归属后再继续，不盲目放款",
+    "level": "补偿"
+   },
+   {
+    "code": "E-15",
+    "scene": "SMS 发送失败",
+    "detect": "SMSC SMPP 提交失败或回执失败",
+    "action": "不回滚贷款或套餐业务交易，仅重试通知；不因短信失败重新放款、扣款或订购",
+    "notifyKey": "",
+    "related": "T_SF_04",
+    "retry": "按通知策略重试，不影响业务结果",
+    "level": "部分可继续"
+   },
+   {
+    "code": "E-16",
+    "scene": "CDR 或对账文件失败",
+    "detect": "CDR / EDR / 对账文件生成或传输失败",
+    "action": "进入文件重发队列，不重做业务交易；D+1 运营对账差异进入异常处理队列",
+    "notifyKey": "",
+    "related": "T_SF_04",
+    "retry": "文件重发队列重试，不重复业务交易",
+    "level": "补偿"
+   }
+  ]
+ },
+ "governance": {
+  "testPassed": true,
+  "envIsolation": true,
+  "freezeOnRun": true,
+  "fingerprint": ""
+ },
+ "prd": {
+  "documents": {
+   "rows": [
+    {
+     "id": "PRD-01",
+     "name": "康小满《20260903 喀麦隆 Y’ello Credit & LMS：Bundle Completion PRD》",
+     "version": "V1.0 / V2.0",
+     "scope": "子 PRD：Bundle Completion 业务流程、用户旅程、接口与异常对账"
+    },
+    {
+     "id": "PRD-02",
+     "name": "《20260830 喀麦隆 & LMS Y’ello Credit 产品需求文档》+ SRS-V0.8 Bundle Completion with XtraCredit",
+     "version": "主 PRD / SRS-V0.8",
+     "scope": "公共授信、账本、还款及平台能力；主 PRD 接口文档"
+    },
+    {
+     "id": "PRD-03",
+     "name": "LLD：CSM_MTNC_Bundle_Completion_SD_V1.0.docx；Optasia 接口文档：BundleCompletion v1.1 1.docx",
+     "version": "V1.0 / v1.1",
+     "scope": "CSM 方案设计、Optasia Bundle Completion 接口"
+    }
+   ]
+  },
+  "scope": {
+   "inScope": "余额不足识别与 Failed Bundle Purchase RTN 通知、平台归属判断（Mindigital / Optasia）、Shortfall Loan 与 Fallback Airtime Loan 的展示/确认/取消/超时、放款到 DA86 与 DA667 / DA668 债务登记、Shortfall 带扣费订购原套餐、贷款与套餐结果关联、英语/法语通知、幂等重试补偿对账。",
+   "outScope": "Bundle Recovery；MTN One App、Facebook、IVR、Chatbot、WhatsApp 等其他渠道；AIR、CIS/CSM、SMSC、NEON、EMM 等外部系统内部实现；未经确认的 Fallback Loan 具体产品行为。",
+   "dependency": "USSDGW、CSM、Mindigital Channel、LMS、DE、AIR、Optasia、SMSC、EMM/RA/BI"
+  },
+  "systems": {
+   "rows": [
+    {
+     "system": "Subscriber（用户）",
+     "duty": "选择套餐及 airtime 支付；接收 Push Offer；明确确认或拒绝贷款",
+     "redline": "选择 Pay with Airtime 不等于同意借款"
+    },
+    {
+     "system": "USSDGW",
+     "duty": "正常管理套餐订阅 pull 菜单；结束旧会话；新 push 会话与回复",
+     "redline": "原购物会话结束与 ACK 是两个不同事件"
+    },
+    {
+     "system": "CSM",
+     "duty": "套餐订购引擎：查询可消费余额、正常扣费/激活；失败 RTN；接收 Mindigital / Optasia 带扣费 fulfilment；套餐结果和通知",
+     "redline": "ACK 仅表示通知接收；本场景使用带扣费 subscribe，不使用 subscribe_chargeless"
+    },
+    {
+     "system": "Mindigital Channel",
+     "duty": "兼容入口、认证/校验、收件幂等、GetOffers 路由、Optasia 重定向、事件与新 USSD 会话关联；自有 push offer/确认及异常菜单",
+     "redline": "无法确定归属时不按 Mindigital 继续放款"
+    },
+    {
+     "system": "LMS",
+     "duty": "Shortfall / Fallback、额度预占、订单、贷款资金/债务、fulfilment 编排、核实/补偿/对账",
+     "redline": "结果未知不重新创建贷款；不自动再发 Fallback"
+    },
+    {
+     "system": "DE",
+     "duty": "计算 / 读取有效 TCL",
+     "redline": "以有效授信结论为准"
+    },
+    {
+     "system": "AIR",
+     "duty": "GetOffers 平台归属；GetAccountDetails、GetBalanceAndDate；UpdateBalanceAndDate 贷款资金及债务操作",
+     "redline": "DA86 接收资金、DA667 本金债务、DA668 费用债务不得混淆"
+    },
+    {
+     "system": "Optasia",
+     "duty": "Optasia 用户全部 offer、确认、贷款、订购继续走原平台",
+     "redline": "不进入自有 LMS / DE"
+    },
+    {
+     "system": "SMSC",
+     "duty": "SMPP 贷款通知",
+     "redline": "通知失败不改变业务结果"
+    }
+   ]
+  },
+  "versions": {
+   "rows": [
+    {
+     "version": "V1.0",
+     "date": "2026-09-03",
+     "who": "康小满（确认 杜硕闻）",
+     "what": "子 PRD 首版：覆盖 Bundle Completion 功能"
+    },
+    {
+     "version": "V2.0",
+     "date": "2026-12-17",
+     "who": "康小满（确认 Meloli Johnson）",
+     "what": "DA86 账户余额限制最低为 1：Bundle Completion 计算 MA+DA 时不能扣减 DA86 到 1"
+    }
+   ]
+  },
+  "specialRules": {
+   "rows": [
+    {
+     "id": "S-01",
+     "title": "无法确定归属时不继续放款",
+     "part": "4.2.3",
+     "text": "GetOffers 无法确定归属时，不按 Mindigital 继续放款，保留待核实；后续输入沿已确定归属处理。",
+     "priority": "红线"
+    },
+    {
+     "id": "S-02",
+     "title": "ACK 不等于同意贷款或成功",
+     "part": "4.2.3",
+     "text": "RTN ACK 仅表示通知接收，不代表用户同意贷款、放款成功或套餐订购成功；原购物会话结束与 ACK 是两个不同事件。",
+     "priority": "红线"
+    },
+    {
+     "id": "S-03",
+     "title": "先放款成功再带扣费订购",
+     "part": "4.2.6.2",
+     "text": "只有贷款发放成功才请求 CSM subscribe（async=false、带扣费，不使用 subscribe_chargeless）；贷款结果未知时不能直接再发一笔贷款；放款到 DA86 是补足支付资金，不是免费发放套餐。",
+     "priority": "高"
+    },
+    {
+     "id": "S-04",
+     "title": "Fallback 不是备用放款",
+     "part": "4.2.7 / 4.2.8",
+     "text": "Fallback 是 ACL 不能覆盖 Shortfall 时的独立较小话费贷款；接受仅表示接受话费贷款，不是确认原套餐已购买；本分支不调用 CSM subscribe、不自动购买原套餐、不发送/生成原套餐开通成功结果。",
+     "priority": "红线"
+    },
+    {
+     "id": "S-05",
+     "title": "贷款结果与套餐结果分别保留",
+     "part": "4.2.11",
+     "text": "贷款成功而套餐失败或未知时分别保留两种状态，不把套餐失败写成贷款未发生，不自动再发 Fallback，不直接清除 DA667/668 债务。",
+     "priority": "红线"
+    },
+    {
+     "id": "S-06",
+     "title": "消耗 DA86 不等于偿还债务",
+     "part": "4.2.6.3",
+     "text": "消耗 DA86 中的话费购买套餐，不等于 DA667 本金债务、DA668 费用债务已偿还。",
+     "priority": "高"
+    },
+    {
+     "id": "S-07",
+     "title": "幂等与结果未知",
+     "part": "4.2.6.2 / 4.2.11 / 4.5.2",
+     "text": "同一次确认或请求重发不能产生第二笔贷款；贷款资金结果未知保留原操作关联并核实，不通过重新创建一笔贷款解决；状态查询沿用原 clientTransactionId，查询期间不得生成新贷款或套餐交易。",
+     "priority": "红线"
+    },
+    {
+     "id": "S-08",
+     "title": "用户取消、未确认或超时不放款",
+     "part": "4.2.6.1 / 4.2.8 / 4.2.10",
+     "text": "状态设为取消或超时；不创建贷款、不更新 Loan DA、不订购套餐、记录会话结束原因。",
+     "priority": "高"
+    },
+    {
+     "id": "S-09",
+     "title": "通知失败不改变业务结果",
+     "part": "4.2.11",
+     "text": "通知失败不改变贷款与套餐真实业务结果，不因短信失败重新放款、扣款或订购。",
+     "priority": "中"
+    },
+    {
+     "id": "S-10",
+     "title": "DA86 最低余额与 MA+DA 口径",
+     "part": "V2.0 / 4.1",
+     "text": "DA86 账户余额限制最低为 1，Bundle Completion 计算 MA+DA 时不能扣减 DA86 到 1；套餐可用余额 B = MA 主账户余额 + DA86 可消费余额。",
+     "priority": "高"
+    },
+    {
+     "id": "S-11",
+     "title": "统一交易标识与对账标记",
+     "part": "4.6.3",
+     "text": "Shortfall 记录含 is_bundle_completion = 1 并通过统一交易 ID 关联贷款和套餐；Fallback 记录标 loan_method = Fallback、套餐状态为未订购；D+1 运营对账、每月财务对账，月度差异超过 0.1% 启动正式差异调查；「有贷款无套餐」「有套餐无贷款」、重复贷款/套餐进异常处理队列；人工调整记录操作人、原因、原值、调整值及审批信息。",
+     "priority": "中"
+    },
+    {
+     "id": "S-12",
+     "title": "双语通知与示例声明",
+     "part": "4.6.2",
+     "text": "通知需覆盖英语与法语；本快照中的旅程文案、费率、金额（如 500U 本金 / 50U 费用）为示例值，实际以主 PRD 与最终确认参数为准。",
+     "priority": "中"
+    }
+   ]
+  }
+ }
+};
+
+const S={
+ left:'journey',productSub:'basic',treeId:'T_SF_01',nodeId:'T_SF_01',
+ previewTreeId:'T_SF_01',previewNodeId:'T_SF_01',history:[],pendingInput:'',
+ algId:'ALG-01',trialInputs:{},config:null,
+ ruleSub:'quote',schemeId:'SCH-SHORTFALL',planId:'PLAN-SF-ONTIME',quoteInputs:{},snapshot:false,detailTab:'notifications',previewLevel:0
+};
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clone=o=>JSON.parse(JSON.stringify(o));
+const getPath=(o,p)=>String(p||'').split('.').reduce((a,k)=>a&&a[k],o);
+function setPath(o,p,v){var ks=String(p||'').split('.'),cur=o;for(var i=0;i<ks.length-1;i++){if(cur[ks[i]]==null)cur[ks[i]]=/^\d+$/.test(ks[i+1])?[]:{};cur=cur[ks[i]]}cur[ks[ks.length-1]]=v}
+function cfg(){
+ if(!S.config)S.config=load();
+ var c=S.config;
+ c.moduleEnabled=c.moduleEnabled||{A:true,B:true,C:true,D:true,E:true};
+ c.productProfile=c.productProfile||clone(DEFAULT_CONFIG.productProfile);
+ c.journey=c.journey||clone(DEFAULT_CONFIG.journey);
+ c.journey.trees=c.journey.trees||{rows:[]};
+ c.algorithms=c.algorithms||{rows:clone(DEFAULT_CONFIG.algorithms.rows),feeTrial:clone(DEFAULT_CONFIG.algorithms.feeTrial)};
+ c.algorithms.rows=c.algorithms.rows||clone(DEFAULT_CONFIG.algorithms.rows);
+ c.algorithms.feeTrial=c.algorithms.feeTrial||clone(DEFAULT_CONFIG.algorithms.feeTrial);
+ var ft=c.algorithms.feeTrial;
+ if(!ft.schemes||!ft.schemes.rows||!ft.schemes.rows.length){
+  var legacy=(ft.plans&&ft.plans.rows)||clone(DEFAULT_CONFIG.algorithms.feeTrial.schemes.rows[0].plans.rows);
+  ft.schemes={rows:[{schemeId:'SCH-DEFAULT',name:(c.productProfile&&c.productProfile.productName)||'默认金融方案',isDefault:true,enabled:true,purpose:'',disbursementTarget:'',amountMin:(c.productProfile&&c.productProfile.minAmount)||'',amountMax:(c.productProfile&&c.productProfile.maxAmount)||'',withdrawalRule:'',feeBasis:'实际放款本金',concurrency:'',ruleRef:'',plans:{rows:legacy}}]};
+  ft.selectedSchemeId='SCH-DEFAULT';
+ }
+ if(ft.plans)delete ft.plans;
+ ft.schemes.rows.forEach(function(sc){
+  sc.plans=sc.plans||{rows:[]};sc.plans.rows=sc.plans.rows||[];
+  ['purpose','disbursementTarget','amountMin','amountMax','withdrawalRule','feeBasis','concurrency','ruleRef'].forEach(function(k){if(sc[k]==null)sc[k]=''});
+ });
+ ft.trialInputs=ft.trialInputs||clone(DEFAULT_CONFIG.algorithms.feeTrial.trialInputs);
+ c.notifications=c.notifications||{rows:[]};
+ c.exceptions=c.exceptions||{rows:[]};
+ c.governance=c.governance||{testPassed:true,envIsolation:true,freezeOnRun:true,fingerprint:''};
+ c.prd=c.prd||clone(DEFAULT_CONFIG.prd);
+ c.algorithms.rows.forEach(a=>{if(!a.formulaSpec||!a.formulaSpec.expression)a.formulaSpec=clone(ALG_TEMPLATES[a.type]||ALG_TEMPLATES['费用'])});
+ normalizeJourneyConfig(c);
+ return c;
+}
+function save(){try{localStorage.setItem(STORE,JSON.stringify(S.config))}catch(e){}}
+function load(){try{var s=localStorage.getItem(STORE);if(s)return JSON.parse(s)}catch(e){}return clone(DEFAULT_CONFIG)}
+function hashText(s){var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return 'FP-'+(h>>>0).toString(16).toUpperCase().padStart(8,'0').slice(0,8)}
+function fingerprint(){var c=clone(cfg());delete c.governance.fingerprint;return hashText(JSON.stringify(c))}
+function afterEdit(){cfg().governance.fingerprint=fingerprint();save();render()}
+function toast(t){var el=document.createElement('div');el.className='toast';el.textContent=t;$('toast-root').appendChild(el);setTimeout(()=>el.remove(),2200)}
+
+/* ============ journey helpers ============ */
+function trees(){return cfg().journey.trees.rows||[]}
+function nodes(t){return (t&&t.nodes&&t.nodes.rows)||[]}
+function normalizeJourneyConfig(c){
+ if(!c||!c.journey||!c.journey.trees||!c.journey.trees.rows)return;
+ c.journey.trees.rows.forEach(function(tr){
+  var rows=nodes(tr),exists={};rows.forEach(function(n){if(n&&n.nodeId)exists[n.nodeId]=1});
+  rows.forEach(function(n){
+   if(!n.options)n.options={rows:[]};
+   if(!n.options.rows)n.options.rows=[];
+   var cleaned=n.options.rows.filter(function(o){return o&&(!o.nextNodeId||exists[o.nextNodeId])});
+   if(cleaned.length!==n.options.rows.length)n.options.rows=cleaned;
+  });
+ });
+}
+function activeTree(){return trees().find(t=>t.treeId===S.treeId)||trees()[0]||{treeId:'',title:'',entryCode:'',nodes:{rows:[]}}}
+function previewTree(){return trees().find(t=>t.treeId===S.previewTreeId)||activeTree()}
+function findNode(t,id){return nodes(t).find(n=>n.nodeId===id)||null}
+function treeNodeLabel(tr,n){
+ if(!n)return '';
+ if(!n.parentId)return n.label||n.nodeId||'';
+ var parent=findNode(tr,n.parentId),rows=(parent&&parent.options&&parent.options.rows)||[],fallback='';
+ for(var i=0;i<rows.length;i++){
+  var o=rows[i];if(!o||o.nextNodeId!==n.nodeId||!o.label)continue;
+  if(o.enabled!==false)return o.label;
+  if(!fallback)fallback=o.label;
+ }
+ return fallback||n.label||n.code||n.nodeId||'';
+}
+function rootNode(t){return nodes(t).find(n=>Number(n.level||1)===1)||nodes(t)[0]||null}
+function currentNode(){var t=activeTree();return findNode(t,S.nodeId)||rootNode(t)||{nodeId:'',level:1,parentId:'',code:'',label:'',nextNodeId:'',options:{rows:[]}}}
+function previewNode(){var t=previewTree();return findNode(t,S.previewNodeId)||rootNode(t)||{nodeId:'',level:1,parentId:'',code:'',label:'',nextNodeId:'',options:{rows:[]}}}
+function nextOptionKey(opts){var used={};(opts||[]).forEach(o=>used[String(o.key||'')]=1);for(var i=1;i<=99;i++)if(!used[String(i)])return String(i);return 'OPT_'+((opts||[]).length+1)}
+function routeTargets(t,exclude){return nodes(t).filter(n=>n.nodeId!==exclude).map(n=>({id:n.nodeId,label:'L'+(n.level||1)+' · '+n.nodeId+' · '+(n.label||'').slice(0,20)}))}
+function previewOptions(t,n){
+ var all=nodes(t),opts=((n.options&&n.options.rows)||[]).filter(o=>o.enabled!==false&&o.nextNodeId&&all.some(x=>x.nodeId===o.nextNodeId)).map(o=>clone(o)),linked={};
+ opts.forEach(o=>{if(o.nextNodeId)linked[o.nextNodeId]=1});
+ all.filter(r=>r.parentId===n.nodeId&&r.enabled!==false&&!linked[r.nodeId]).forEach(k=>opts.push({key:nextOptionKey(opts),label:k.label||k.code||k.nodeId,nextNodeId:k.nodeId,enabled:true,derived:true}));
+ return opts.filter(o=>o.nextNodeId);
+}
+function syncRoot(t){
+ var r=rootNode(t);if(!r)return;
+ t.title=r.label||r.nodeId||'';
+ t.entryCode=r.code||'';
+}
+function renameNodeId(tIdx,nIdx,oldId,newId){
+ if(!newId||oldId===newId)return;
+ var t=trees()[tIdx];if(!t)return;var rows=nodes(t),n=rows[nIdx];if(!n)return;
+ n.nodeId=newId;
+ rows.forEach(r=>{if(r.parentId===oldId)r.parentId=newId;if(r.nextNodeId===oldId)r.nextNodeId=newId;
+  if(r.options&&r.options.rows)r.options.rows.forEach(o=>{if(o.nextNodeId===oldId)o.nextNodeId=newId})});
+ if(Number(n.level||1)===1)t.treeId=newId;
+ if(S.treeId===oldId)S.treeId=newId;
+ if(S.nodeId===oldId)S.nodeId=newId;
+ if(S.previewTreeId===oldId)S.previewTreeId=newId;
+ if(S.previewNodeId===oldId)S.previewNodeId=newId;
+}
+function createChildNode(tr,parent,label){
+ var used={};allNodes().forEach(function(x){if(x&&x.nodeId)used[x.nodeId]=1});
+ var lv=Number(parent.level||1)+1,seq=1,id;
+ do{id='N_'+lv+'_'+String(seq).padStart(2,'0');seq++}while(used[id]);
+ var name=label||'新增页面文案';
+ var n={nodeId:id,level:lv,parentId:parent.nodeId,code:'',type:'功能菜单',label:name,nextNodeId:'',enabled:true,options:{rows:[]}};
+ parent.options=parent.options||{rows:[]};
+ parent.options.rows=parent.options.rows||[];
+ parent.options.rows.push({key:nextOptionKey(parent.options.rows),label:name,nextNodeId:id,enabled:true});
+ tr.nodes=tr.nodes||{rows:[]};
+ tr.nodes.rows=tr.nodes.rows||[];
+ tr.nodes.rows.push(n);
+ return n;
+}
+function collectSubtreeIds(tr,rootId){
+ var kill={},stack=rootId?[rootId]:[];
+ while(stack.length){var id=stack.pop();if(!id||kill[id])continue;kill[id]=1;nodes(tr).forEach(function(n){if(n.parentId===id)stack.push(n.nodeId)})}
+ return kill;
+}
+function subtreeReferenced(tr,kill){
+ var hit=false;
+ nodes(tr).forEach(function(n){
+  if(kill[n.nodeId])return;
+  if(n.nextNodeId&&kill[n.nextNodeId])hit=true;
+  ((n.options&&n.options.rows)||[]).forEach(function(o){if(o.nextNodeId&&kill[o.nextNodeId])hit=true});
+ });
+ return hit;
+}
+function removeSubtreeNodes(tr,rootId){
+ var kill=collectSubtreeIds(tr,rootId);if(!kill[rootId])return false;
+ tr.nodes.rows=nodes(tr).filter(function(n){return !kill[n.nodeId]});
+ nodes(tr).forEach(function(n){
+  if(n.nextNodeId&&kill[n.nextNodeId])n.nextNodeId='';
+  if(n.options&&n.options.rows)n.options.rows=n.options.rows.filter(function(o){return !o.nextNodeId||!kill[o.nextNodeId]});
+ });
+ return true;
+}
+function cleanupDetachedChild(tr,parentId,targetId){
+ if(!targetId)return false;
+ var child=findNode(tr,targetId);if(!child||child.parentId!==parentId)return false;
+ var kill=collectSubtreeIds(tr,targetId);if(subtreeReferenced(tr,kill))return false;
+ if(!removeSubtreeNodes(tr,targetId))return false;
+ var fallback=parentId||(rootNode(tr)||{}).nodeId||'';
+ if(S.treeId===tr.treeId&&kill[S.nodeId]){S.nodeId=fallback;S.history=[];S.pendingInput=''}
+ if(S.previewTreeId===tr.treeId&&kill[S.previewNodeId])S.previewNodeId=S.nodeId||fallback;
+ return true;
+}
+
+/* ============ formula parser ============ */
+function parseTrialValue(v){if(v===''||v==null)return NaN;if(typeof v==='number')return v;var t=String(v).trim();return /^-?\d+(\.\d+)?$/.test(t)?Number(t):t}
+function isIsoDate(v){return typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)}
+function addDaysIso(d,days){var dt=new Date(d+'T00:00:00Z');dt.setUTCDate(dt.getUTCDate()+Math.round(Number(days)));return dt.toISOString().slice(0,10)}
+function tokenizeFormula(expr){var tk=[],s=String(expr||'').trim(),i=0;while(i<s.length){var c=s[i];if(/\s/.test(c)){i++;continue}
+ if(/[0-9]/.test(c)||c==='.'){var m=/^\d+(\.\d+)?/.exec(s.slice(i));if(!m)throw new Error('数字格式错误');tk.push({t:'num',v:Number(m[0])});i+=m[0].length;continue}
+ if(/[A-Za-z_$]/.test(c)){var m=/^[A-Za-z_$][\w$]*/.exec(s.slice(i));tk.push({t:'id',v:m[0]});i+=m[0].length;continue}
+ if('+-*/(),'.indexOf(c)>=0){tk.push({t:c});i++;continue}
+ if(c==='"'||c==="'"){var m=/^["']([^"']+)["']/.exec(s.slice(i));if(m){tk.push({t:'str',v:m[1]});i+=m[0].length;continue}}
+ throw new Error('非法字符 '+c)}
+ tk.push({t:'eof'});return tk}
+function evalFormula(expr,env){var tk=tokenizeFormula(expr),pos=0;
+ function peek(){return tk[pos]}
+ function next(){return tk[pos++]}
+ function num(x,fn){if(typeof x!=='number'||!isFinite(x))throw new Error('参数需为有效数字：'+fn);return x}
+ function bin(op,l,r){if(op==='+'&&(isIsoDate(l)||isIsoDate(r))){var d=isIsoDate(l)?l:r,days=isIsoDate(l)?r:l;if(typeof days!=='number'||!isFinite(days))throw new Error('日期偏移需为数字天数');return addDaysIso(d,days)}
+  l=num(l,op);r=num(r,op);if(op==='+')return l+r;if(op==='-')return l-r;if(op==='*')return l*r;if(r===0)throw new Error('除数不能为 0');return l/r}
+ function callFn(fn,args){args.forEach(x=>num(x,fn));if(fn==='min')return Math.min.apply(null,args);if(fn==='max')return Math.max.apply(null,args);if(fn==='round')return Math.round(args[0]);if(fn==='floor')return Math.floor(args[0]);if(fn==='ceil')return Math.ceil(args[0]);if(fn==='abs')return Math.abs(args[0]);throw new Error('不支持的函数：'+fn)}
+ function parseExpr(){var v=parseTerm();while(peek().t==='+'||peek().t==='-'){var op=next().t;v=bin(op,v,parseTerm())}return v}
+ function parseTerm(){var v=parseFactor();while(peek().t==='*'||peek().t==='/'){var op=next().t;v=bin(op,v,parseFactor())}return v}
+ function parseFactor(){var t=next();if(t.t==='num'||t.t==='str')return t.v;
+  if(t.t==='id'){if(peek().t==='('){next();var args=[];if(peek().t!==')'){args.push(parseExpr());while(peek().t===','){next();args.push(parseExpr())}}if(next().t!==')')throw new Error('函数缺少右括号');return callFn(t.v,args)}
+   if(!Object.prototype.hasOwnProperty.call(env,t.v))throw new Error('未定义变量 '+t.v);return env[t.v]}
+  if(t.t==='('){var v=parseExpr();if(next().t!==')')throw new Error('缺少右括号');return v}
+  if(t.t==='-')return -num(parseFactor(),'-');
+  throw new Error('公式语法错误')}
+ var result=parseExpr();if(peek().t!=='eof')throw new Error('公式存在多余内容');return result}
+function trialEnv(a){var sp=a.formulaSpec||{},vars=(sp.variables&&sp.variables.rows)||[],custom=S.trialInputs[a.id]||{},env={};vars.forEach(v=>{var has=Object.prototype.hasOwnProperty.call(custom,v.key);env[v.key]=parseTrialValue(has?custom[v.key]:v.default)});return env}
+function formatResult(a,val){var sp=a.formulaSpec||{},unit=sp.unit||'',label=sp.resultLabel||'试算结果';
+ if(typeof val==='number'){var r=sp.rounding;if(r==='down')val=Math.floor(val);else if(r==='up')val=Math.ceil(val);else if(r==='2')val=Math.round(val*100)/100;else if(r==='0')val=Math.round(val);
+  return label+'：'+Number(val).toLocaleString('zh-CN',{maximumFractionDigits:4})+(unit?' '+unit:'')}
+ return label+'：'+val}
+function trialHtml(a){var sp=a.formulaSpec||{},env=trialEnv(a);var result,err='';try{result=formatResult(a,evalFormula(sp.expression,env))}catch(e){err=e.message}
+ return '<div class="trial-result '+(err?'error':'')+'"><div class="label">'+(err?'试算未通过':'试算结果 · '+esc(a.id))+'</div><div class="value">'+esc(err||result)+'</div><div class="meta">'+esc(sp.expression||'')+' · '+esc(Object.keys(env).map(k=>k+'='+env[k]).join('，')||'无')+'</div></div>'}
+
+/* ============ 多方案费用试算 ============ */
+const INTEREST_MODES=['none','single','flat','daily','reducing_balance','tiered_by_days','tiered_by_amount'];
+const INTEREST_BASIS=['principal','average_balance','remaining_principal'];
+const PENALTY_MODES=['none','one_time','daily','tiered'];
+const PENALTY_BASIS=['remaining_principal','total_due'];
+const ROUND_MODES=['round_up','round_down','round_nearest'];
+const FEE_MODES=['percentage_of_principal','one_time'];
+function roundTo(v,d){var f=Math.pow(10,Math.max(0,Number(d)||0));return Math.round(Number(v)*f+1e-9)/f}
+function complianceRound(v,mode,points){var f=Math.pow(10,Number(points)||0),s=Number(v)*f,r;if(mode==='round_up')r=Math.ceil(s-1e-9);else if(mode==='round_down')r=Math.floor(s+1e-9);else r=Math.round(s+1e-9);return r/f}
+function withCap(v,c){if(c!==''&&c!=null&&!isNaN(Number(c))&&v>Number(c))return Number(c);return v}
+function money(v,cur){return Number(v||0).toFixed(2)+(cur?' '+cur:'')}
+function schemes(){return (((cfg().algorithms.feeTrial||{}).schemes||{}).rows)||[]}
+function selectedScheme(){var rows=schemes(),sc=rows.find(x=>x.schemeId===S.schemeId)||rows.find(x=>x.isDefault)||rows[0]||{schemeId:'',name:'默认金融方案',plans:{rows:[]}};if(sc&&sc.schemeId)S.schemeId=sc.schemeId;return sc}
+function plans(){var sc=selectedScheme();return (sc.plans&&sc.plans.rows)||[]}
+function selectScheme(id){var rows=schemes(),sc=rows.find(x=>x.schemeId===id)||rows.find(x=>x.isDefault)||rows[0];if(!sc)return;S.schemeId=sc.schemeId;var ps=plans(),p=ps.find(x=>x.isDefault)||ps[0];S.planId=p?p.planId:'';S.quoteInputs={};if(cfg().algorithms.feeTrial)cfg().algorithms.feeTrial.selectedSchemeId=sc.schemeId}
+function selectedPlan(){return plans().find(p=>p.planId===S.planId)||plans().find(p=>p.isDefault)||plans()[0]||{planId:'',name:'默认方案',tenorDays:0,gracePeriodDays:0,serviceFeeMode:'percentage_of_principal',serviceFeeRate:0,rounding:'round_down',interestMode:'none',interestRate:0,interestBasis:'principal',interestTiers:{rows:[]},amountTiers:{rows:[]},penaltyMode:'none',penaltyBasis:'remaining_principal',oneTimePenaltyRate:0,dailyPenaltyRate:0,penaltyTiers:{rows:[]}}}
+function quoteValues(){var sc=selectedScheme(),p=selectedPlan(),ft=cfg().algorithms.feeTrial,inp=Object.assign({},ft.trialInputs||{},S.quoteInputs||{});
+ if((!S.quoteInputs||S.quoteInputs.amount==null)&&sc.amountMin!==''&&sc.amountMin!=null&&!isNaN(Number(sc.amountMin)))inp.amount=sc.amountMin;
+ if(!S.quoteInputs||S.quoteInputs.remainingPrincipal==null)inp.remainingPrincipal=inp.amount;
+ return {amount:Math.max(0,Number(inp.amount)||0),days:Math.max(0,Number(inp.days!=null?inp.days:p.tenorDays)||0),overdueDays:Math.max(0,Number(inp.overdueDays)||0),remainingPrincipal:Math.max(0,Number(inp.remainingPrincipal!=null?inp.remainingPrincipal:inp.amount)||0)}}
+function computeInterestCalc(amount,days,p,rounding,points){var a=Math.max(0,Number(amount)||0),mode=p.interestMode==='tiered'?'tiered_by_days':(p.interestMode||'none'),rate=Number(p.interestRate)||0,base=a;
+ if(p.interestBasis==='average_balance')base=a/2;else if(p.interestBasis==='remaining_principal')base=a;
+ var tiers=[],raw=0;
+ if(mode==='none')raw=0;
+ else if(mode==='tiered_by_days'){(p.interestTiers&&p.interestTiers.rows||[]).forEach(t=>{var s=Math.max(1,Number(t.startDay)||1),e=(t.endDay===''||t.endDay==null)?Infinity:Number(t.endDay),hit=Math.max(0,Math.min(days,isFinite(e)?e:days)-s+1);if(hit<=0)return;var val=withCap(complianceRound(base*(Number(t.rate)||0)/100*hit,rounding,points),t.cap);raw=roundTo(raw+val,Math.max(points,2));tiers.push({label:t.label||('使用 '+s+'–'+(isFinite(e)?e:'∞')+' 天'),hitDays:hit,rate:Number(t.rate)||0,amount:val})});}
+ else if(mode==='tiered_by_amount'){(p.amountTiers&&p.amountTiers.rows||[]).forEach(t=>{var s=Math.max(0,Number(t.startAmount)||0),e=(t.endAmount===''||t.endAmount==null)?Infinity:Number(t.endAmount);if(a<s||a>e)return;var val=withCap(complianceRound(base*(Number(t.rate)||0)/100*((Number(p.tenorDays)||30)/30),rounding,points),t.cap);raw=roundTo(raw+val,Math.max(points,2));tiers.push({label:t.label||(s+'–'+(isFinite(e)?e:'∞')),startAmount:s,endAmount:e,rate:Number(t.rate)||0,amount:val})});}
+ else if(mode==='daily')raw=base*rate/100*Math.max(0,Number(days)||0);
+ else if(mode==='reducing_balance')raw=base*rate/100*((Number(p.tenorDays)||30)/30)/2;
+ else raw=base*rate/100*((Number(p.tenorDays)||30)/30);
+ return {raw:raw,tiers:tiers,mode:mode}}
+function computePlanQuote(amount,p,overdueDays,days,remainingPrincipal){var cur=cfg().productProfile.currency||'',points=0,rounding=p.rounding||'round_down',a=Math.max(0,Number(amount)||0),od=Math.max(0,Number(overdueDays)||0),feeMode=p.serviceFeeMode||'percentage_of_principal',rate=Number(p.serviceFeeRate)||0;
+ var feeRaw=feeMode==='one_time'?rate:a*rate/100,fee=complianceRound(feeRaw,rounding,points);
+ var ic=computeInterestCalc(a,days!=null?days:p.tenorDays,p,rounding,points),interest=complianceRound(ic.raw,rounding,points),total=roundTo(a+fee+interest,points);
+ var penalty=0,penaltyTiers=[],pm=p.penaltyMode||(Number(p.oneTimePenaltyRate)>0?'one_time':'none'),pb=p.penaltyBasis||'remaining_principal';
+ var rp=remainingPrincipal!=null&&remainingPrincipal!==''&&!isNaN(Number(remainingPrincipal))?remainingPrincipal:(S.quoteInputs&&S.quoteInputs.remainingPrincipal!=null?S.quoteInputs.remainingPrincipal:(cfg().algorithms.feeTrial.trialInputs.remainingPrincipal!=null?cfg().algorithms.feeTrial.trialInputs.remainingPrincipal:a));
+ var penaltyBase=pb==='total_due'?total:Math.max(0,Number(rp)||a);
+ var penaltyModeLabel=pm==='tiered'?'阶梯制':pm==='daily'?'按天':pm==='one_time'?'一次性':'无';
+ if(pm==='one_time'&&(Number(p.oneTimePenaltyRate)||0)>0)penalty=complianceRound(penaltyBase*Number(p.oneTimePenaltyRate)/100,rounding,points);
+ else if(pm==='daily'&&(Number(p.dailyPenaltyRate)||0)>0)penalty=complianceRound(penaltyBase*Number(p.dailyPenaltyRate)/100*od,rounding,points);
+ else if(pm==='tiered'){(p.penaltyTiers&&p.penaltyTiers.rows||[]).forEach(t=>{var s=Math.max(1,Number(t.startDay)||1),e=(t.endDay===''||t.endDay==null)?Infinity:Number(t.endDay),hit=Math.max(0,Math.min(od,isFinite(e)?e:od)-s+1);if(hit<=0)return;var val=withCap(complianceRound(penaltyBase*(Number(t.rate)||0)/100*hit,rounding,points),t.cap);penalty=roundTo(penalty+val,Math.max(points,2));penaltyTiers.push({label:t.label||('逾期 '+s+'–'+(isFinite(e)?e:'∞')+' 天'),hitDays:hit,rate:Number(t.rate)||0,amount:val})});}
+ return {currency:cur,amount:a,fee:fee,interest:interest,totalRepayment:total,penalty:penalty,penaltyMode:pm,penaltyModeLabel:penaltyModeLabel,penaltyBasis:pb,penaltyBase:penaltyBase,penaltyTiers:penaltyTiers,interestTiers:ic.tiers,interestMode:ic.mode,gracePeriodDays:Number(p.gracePeriodDays)||0,tenorDays:Number(p.tenorDays)||0,serviceFeeRate:rate,serviceFeeMode:feeMode,interestRate:Number(p.interestRate)||0,rounding:rounding,planName:p.name||p.planId||'方案'};
+}
+function quoteResultHtml(q){var cur=q.currency;
+ var rows=[['本金',money(q.amount,cur),false],['服务费（'+(Number(q.serviceFeeRate)||0)+'%）',money(q.fee,cur),false]];
+ if(q.interestMode!=='none'||q.interest>0)rows.push(['利息',money(q.interest,cur),false]);
+ rows.push(['应还总额',money(q.totalRepayment,cur),true]);
+ rows.push(['逾期罚息（'+(q.penaltyMode==='none'?'0% 可配置':q.penaltyModeLabel)+'）',money(q.penalty,cur),true]);
+ if(q.penaltyMode!=='none')rows.push(['罚息计收基准',(q.penaltyBasis==='total_due'?'应还总额':'剩余未还本金')+' '+money(q.penaltyBase,cur),false]);
+ if(q.tenorDays>0&&q.gracePeriodDays>0)rows.push(['宽限期',q.gracePeriodDays+' 天',false]);
+ rows.push(['借款期限',q.tenorDays>0?q.tenorDays+' 天':'无固定期限（当天划扣）',false]);
+ var interestDetails=q.interestTiers.map(t=>['计息 · '+t.label,'命中 '+t.hitDays+' 天 × '+t.rate+'%/天 = '+money(t.amount,cur)]);
+ var penaltyDetails=q.penaltyTiers.map(t=>[t.label,'命中 '+t.hitDays+' 天 × '+t.rate+'%/天 = '+money(t.amount,cur)]);
+ var detail=interestDetails.concat(penaltyDetails);
+ return '<div class="quote-results">'+rows.map(r=>'<div class="quote-row '+(r[2]?'hi':'')+'"><span>'+esc(r[0])+'</span><b>'+esc(r[1])+'</b></div>').join('')+'</div>'+
+ (detail.length?'<details class="quote-detail"><summary>逐档明细 · '+detail.length+' 项</summary><div class="quote-results">'+detail.map(r=>'<div class="quote-row"><span>'+esc(r[0])+'</span><b>'+esc(r[1])+'</b></div>').join('')+'</div></details>':'')}
+function schemeDetailsHtml(sc){
+ if(!sc)return '';
+ var cur=cfg().productProfile.currency||'',range=(sc.amountMin!==''||sc.amountMax!=='')?((sc.amountMin||'0')+' – '+(sc.amountMax||'不限')+(cur?' '+cur:'')):'';
+ var items=[['用途',sc.purpose],['放款到',sc.disbursementTarget],['金额范围',range],['提用规则',sc.withdrawalRule],['计费基数',sc.feeBasis],['并发规则',sc.concurrency],['规则编号',sc.ruleRef]];
+ var body=items.filter(function(x){return x[1]}).map(function(x){return '<div><span>'+esc(x[0])+'</span><p>'+esc(x[1])+'</p></div>'}).join('');
+ return body?'<details class="scheme-details"><summary>金融方案要素</summary><div class="scheme-detail-grid">'+body+'</div></details>':'';
+}
+function updateSchemeRangeDom(card,sc,amount){
+ var box=card&&card.querySelector('.scheme-range');if(!box||!sc)return;
+ var minRaw=String(sc.amountMin==null?'':sc.amountMin).replace(/,/g,''),maxRaw=String(sc.amountMax==null?'':sc.amountMax).replace(/,/g,''),hasMin=minRaw!==''&&!isNaN(Number(minRaw)),hasMax=maxRaw!==''&&!isNaN(Number(maxRaw)),out=(hasMin&&amount<Number(minRaw))||(hasMax&&amount>Number(maxRaw));
+ box.classList.toggle('warn',out);
+ var em=box.querySelector('em');
+ if(out){if(!em){em=document.createElement('em');em.textContent='当前金额超出范围';box.appendChild(em)}}
+ else if(em)em.remove();
+}
+
+/* ============ AI / prompt parsers ============ */
+function norm(s){return String(s||'').replace(/\r\n?/g,'\n').replace(/[ \t]+/g,' ').trim()}
+function numPat(re,t){var m=re.exec(t);return m?m[1].replaceAll(',',''):null}
+function aiVarSpec(text,type){var t=norm(text),sp=clone(ALG_TEMPLATES[type]||ALG_TEMPLATES['费用']),fee=/(\d+(?:\.\d+)?)\s*%/.exec(t),amount=/(\d{3,})/.exec(t);
+ if(type==='利率'){var dr=/日利率\s*(\d+(?:\.\d+)?)\s*%/.exec(t);if(dr){sp.variables.rows[1].default=String(Number(dr[1])/100);sp.expression='principal * dailyRate * tenorDays';sp.resultLabel='利息金额'}
+  else if(fee){sp.variables.rows[1].default=String(Number(fee[1])/100);sp.expression='principal * dailyRate * tenorDays';sp.resultLabel='利息金额'}}
+ else if(type==='罚息'){var pr=/罚息\s*(\d+(?:\.\d+)?)\s*%/.exec(t);if(pr)sp.variables.rows[1].default=String(Number(pr[1])/100)}
+ else if(fee){sp.variables.rows[1].default=String(Number(fee[1])/100);sp.expression='principal * feeRate';if(type==='费用')sp.resultLabel='固定服务费'}
+ if(amount)sp.variables.rows[0].default=amount[1];
+ var days=/(\d+)\s*天/.exec(t);if(days&&sp.variables.rows.some(v=>/tenorDays|overdueDays/.test(v.key))){var vr=sp.variables.rows.find(v=>/tenorDays|overdueDays/.test(v.key));vr.default=days[1]}
+ return sp}
+function aiGenerateFormula(text,type){var t=norm(text),spec=null;
+ var clauses=t.split(/[；;。\n]+/).filter(x=>/服务费|手续费|feeRate|费率|利率|罚息|回收|余额|授信|tcl|outstanding|可用额度|ACL|到期日|disburseDate|放款日期|\bmin\s*\(/i.test(x)).map(x=>x.trim()).filter(Boolean);
+ var clausesHit=clauses.length>1;
+ function clauseFor(re){return clausesHit?(clauses.find(c=>re.test(c))||t):t}
+ function pick(kind,re){
+  var c=clauseFor(re);
+  if(kind==='罚息')spec=aiVarSpec(c,'罚息');
+  else if(kind==='回收'){spec=aiVarSpec(c,'回收');if(/到期剩余应收|dueRemaining/.test(c))spec.expression='min(dueRemaining, walletBalance)';spec.resultLabel='本次回收金额'}
+  else if(kind==='额度'){spec=aiVarSpec(c,'额度');spec.expression='tcl - outstanding';spec.resultLabel='可用授信 ACL'}
+  else if(kind==='到期'){spec=aiVarSpec(c,'到期');spec.expression='disburseDate + tenorDays';spec.resultLabel='到期日'}
+  else if(kind==='利率'){spec=aiVarSpec(c,'利率');spec.resultLabel='利息金额'}
+  else if(kind==='费用'){spec=aiVarSpec(c,'费用');spec.resultLabel='固定服务费'}
+  return spec;
+ }
+ function typeOrder(kind,re){return kind===type?0:(clausesHit?1:2)}
+ var rules=[
+  ['罚息',/罚息|penalty/i],
+  ['回收',/min\s*\(|话费余额|wallet|余额不足|可用余额|回收/],
+  ['额度',/授信|tcl|outstanding|可用额度|ACL/i],
+  ['到期',/到期日|disburseDate|放款日期/],
+  ['利率',/日利率|年化|利息|annualRate|利率/i],
+  ['费用',/服务费|手续费|feeRate|费率/]
+ ];
+ var hit=null;
+ rules.forEach(([kind,re])=>{
+  var c=clauseFor(re);
+  var matched=clausesHit?clauses.some(x=>re.test(x)):re.test(t);
+  if(!matched)return;
+  var score=typeOrder(kind,re)+(kind===type?0:(clausesHit?0:1));
+  if(!hit||score<hit.score||(score===hit.score&&kind===type))hit={kind,re,score};
+ });
+ if(hit)pick(hit.kind,hit.re);
+ else spec=aiVarSpec(t,type||'费用');
+ var unit=/XAF|XOF|USD|EUR|NGN|GHS|KES/.exec(t);if(unit)spec.unit=unit[0];
+ if(/向下取整|floor/.test(t))spec.rounding='down';else if(/向上取整|ceil/.test(t))spec.rounding='up';else if(/不取整|保留整数/.test(t))spec.rounding='0';
+ spec.naturalLanguage=String(text||'').slice(0,240);
+ return spec}
+function cleanFieldText(v){return String(v||'').trim().replace(/[\]\}\)]+$/,'').trim()}
+var OPCO_BY_CODE={CMR:'MTN Cameroon',UGA:'MTN Uganda',NGA:'MTN Nigeria',GHA:'MTN Ghana',CIV:'MTN Côte d’Ivoire'};
+var CODE_BY_OPCO=[['Cameroon','CMR'],['Uganda','UGA'],['Nigeria','NGA'],['Ghana','GHA'],['Côte','CIV'],['Cote','CIV']];
+function canonicalOpcoByCode(code){return OPCO_BY_CODE[String(code||'').trim().toUpperCase()]||''}
+function canonicalCodeByName(name){var n=String(name||'');for(var i=0;i<CODE_BY_OPCO.length;i++)if(n.indexOf(CODE_BY_OPCO[i][0])>=0)return CODE_BY_OPCO[i][1];return ''}
+function syncProductHeader(){
+ var p=cfg().productProfile,rh=$('right-head');
+ if(rh)rh.innerHTML='<div style="min-width:0"><h1>'+esc([p.opcoCode||p.opco||'OPCO',p.productName||'产品'].filter(Boolean).join(' · '))+'</h1><div class="sub">'+esc([p.opco,p.productCode,p.version].filter(Boolean).join(' · '))+'</div></div>';
+ var bs=$('brand-sub');if(bs)bs.textContent=p.opcoCode+' · '+p.productName+' · '+p.version;
+}
+function parseProductPrompt(text){
+ var t=norm(text),p=cfg().productProfile,changed=[];
+ var ops=[['MTN Cameroon','CMR'],['MTN Uganda','UGA'],['MTN Nigeria','NGA'],['MTN Ghana','GHA'],['MTN Côte d’Ivoire','CIV'],['Côte d’Ivoire','CIV'],['Cote dIvoire','CIV']];
+ ops.forEach(o=>{if(t.indexOf(o[0])>=0||t.indexOf(o[1])>=0){p.opco=o[0];p.opcoCode=o[1];changed.push('OPCO')}});
+ p.opco=cleanFieldText(p.opco);
+ var codeLine=/(?:OPCO\s*Code|opco\s*code)\s*[:：]?\s*([A-Za-z]{2,4})(?![A-Za-z0-9_])/i.exec(t);
+ if(codeLine){var uc=codeLine[1].toUpperCase(),canon=canonicalOpcoByCode(uc);if(canon){p.opco=canon;p.opcoCode=uc}else{p.opcoCode=uc;var cn=canonicalCodeByName(p.opco);if(cn)p.opcoCode=cn}changed.push('OPCO Code')}
+ 
+ var name=/(?:产品名称|product\s*name)\s*[=:：]\s*(?:[「“"]([^」”"]+)[」”"]|(.+?)(?=\s+(?:产品\s*Code|主入口|币种|版本|环境|时区|OPCO(?:\s*Code)?|负责人|确认方|期限|服务费|利率|通知|异常|红线|验收|用户旅程|规则试算)|[；\n]|$))/i.exec(t)||/[「“"]([^」”"]{2,40})[」”"]/.exec(t);
+ if(name){p.productName=cleanFieldText(name[1]||name[2]||name);changed.push('产品名称')}
+ var code=/([A-Z]{2,4}_[A-Z0-9_]+)/.exec(t);if(code){p.productCode=code[1];changed.push('产品 Code')}
+ var entry=/\*\d{2,5}#(?:\s*[→>]\s*\d+)?/.exec(t);if(entry){p.entry=entry[0].replace(/\s+/g,' ');changed.push('主入口')}
+ var ver=/V\d+(?:\.\d+)?/.exec(t);if(ver){p.version=ver[0];changed.push('版本')}
+ if(/TEST|UAT|PROD/i.test(t)){p.environment=/PROD/i.test(t)?'PROD':(/UAT/i.test(t)?'UAT':'TEST');changed.push('环境')}
+ var cur=/XAF|XOF|USD|EUR|NGN|GHS|KES/.exec(t);if(cur){p.currency=cur[0];changed.push('币种')}
+ var days=/(\d+)\s*天/.exec(t);if(days){p.tenorDays=Number(days[1]);changed.push('期限')}else if(/无固定期限|无固定到期日|当天划扣/.test(t)){p.tenorDays=0;changed.push('期限')}
+ var fee=/(\d+(?:\.\d+)?)\s*%/.exec(t);if(fee){p.serviceFeeText='按实际借款本金 '+fee[1]+'% 计收服务费（比例可配置）';changed.push('服务费口径')}
+ var owner=/负责人\s*[:：]\s*([^，。；\s]+)/.exec(t);if(owner){p.owner=owner[1];changed.push('负责人')}
+ var min=numPat(/(?:最低|起借|最小)\s*(?:金额)?\s*([\d,]+)/,t);if(min){p.minAmount=min;changed.push('最低金额')}
+ var max=numPat(/(?:最高|最大|上限|额度)\s*(?:额度|金额)?\s*([\d,]+)/,t);if(max){p.maxAmount=max;changed.push('最高金额')}
+ var notif=/通知\s*[:：]\s*([^。\n]+)/.exec(t);
+ if(notif){var items=notif[1].split(/[、,，/]/).map(x=>x.trim()).filter(Boolean);
+  items.forEach(x=>{var rows=cfg().notifications.rows,key='MSG_'+hashText(x).slice(3);
+   if(!rows.some(r=>r.event===x))rows.push({id:'MSG-'+String(rows.length+1).padStart(2,'0'),event:x,channel:'SMS',lang:'EN/FR',msgKey:key,text:x,variables:'',enabled:true})});
+  changed.push('通知文案')}
+ var exc=/异常\s*[:：]\s*([^。\n]+)/.exec(t);
+ if(exc){var ex=exc[1].split(/[、,，/]/).map(x=>x.trim()).filter(Boolean);
+  ex.forEach(x=>{var rows=cfg().exceptions.rows;
+   if(!rows.some(r=>r.scene===x))rows.push({code:'E-'+String(rows.length+1).padStart(2,'0'),scene:x,detect:x,action:'按异常处理并通知',notifyKey:'EVENT_NOTIFY',related:'',retry:'禁止盲目重试',level:'阻断'})});
+  changed.push('异常场景')}
+ var red=/红线\s*[:：]\s*([^。\n]+)/.exec(t);
+ if(red){var rows=cfg().prd.specialRules.rows;rows.push({id:'S-'+String(rows.length+1).padStart(2,'0'),title:red[1].slice(0,24),part:'PRD',text:red[1],priority:'红线'});changed.push('特殊规则')}
+ return changed;
+}
+function parseJourneyPrompt(text){
+ var t=norm(text),tr=activeTree(),changed=[];
+ var entryLine=/入口\s*[:：]?\s*(\*\d{2,5}#(?:\s*[→>]\s*\d+)?)/.exec(t);
+ if(entryLine){var entry=entryLine[1];tr.entryCode=entry.replace(/\s+/g,' ');var r=rootNode(tr);if(r)r.code=tr.entryCode;cfg().productProfile.entry=tr.entryCode;changed.push('入口')}
+ var title=/(?:主菜单文案|菜单文案|主菜单|页面文案|菜单)\s*[=:：]\s*(?:[「“"]([^」”"]+)[」”"]|([^；\n]*?))(?=\s*(?:新增\s*\d\s*级节点|添加\s*\d\s*级节点|选项\s*[1-9*#]|返回主菜单|返回上级|规则试算|通知与异常|验收|$))/i.exec(t);
+ if(title){var val=(title[1]||title[2]||'').trim(),r0=rootNode(tr);if(r0)r0.label=val;syncRoot(tr);changed.push('主菜单文案')}
+ var scen=/场景\s*[:：]\s*([^。\n]+)/.exec(t);
+ if(scen){scen[1].split(/[、,，/]/).map(x=>x.trim()).filter(Boolean).forEach(x=>{
+  if(!trees().some(tt=>tt.title===x)){var id='T_SC_'+String(trees().length+1).padStart(2,'0');
+   trees().push({treeId:id,title:x,entryCode:cfg().productProfile.entry||'',enabled:true,nodes:{rows:[{nodeId:id,level:1,parentId:'',code:cfg().productProfile.entry||'',type:'主菜单',label:x,nextNodeId:'',enabled:true,options:{rows:[]}}]}})}
+ });changed.push('1 级节点')}
+ var add=/新增\s*(\d)\s*级节点\s*[「“"《]?([^」”"》\n；;，,]+?)(?=\s*(?:返回主菜单|返回上级|选项\s*[1-9*#]|规则试算|通知与异常|验收|$))/i.exec(t)||/添加\s*(\d)\s*级节点\s*[「“"《]?([^」”"》\n；;，,]+?)(?=\s*(?:返回主菜单|返回上级|选项\s*[1-9*#]|规则试算|通知与异常|验收|$))/i.exec(t);
+ if(add){var lv=Number(add[1]),label=add[2].trim();
+  if(lv>=2&&lv<=5){var cur=currentNode(),parent=Number(cur.level)===lv-1?cur:nodes(tr).find(n=>Number(n.level)===lv-1)||rootNode(tr);
+   if(parent){var rows=nodes(tr),used={};rows.forEach(n=>used[n.nodeId]=1);var seq=1,id;do{id='N_'+(Number(parent.level)+1)+'_'+String(seq).padStart(2,'0');seq++}while(used[id]);
+   var n={nodeId:id,level:Number(parent.level)+1,parentId:parent.nodeId,code:'',type:'功能菜单',label:label,nextNodeId:'',enabled:true,options:{rows:[]}};
+   parent.options=parent.options||{rows:[]};parent.options.rows.push({key:nextOptionKey(parent.options.rows),label:label,nextNodeId:id,enabled:true});
+   rows.push(n);tr.nodes.rows=rows;S.treeId=tr.treeId;S.nodeId=id;S.previewTreeId=tr.treeId;S.previewNodeId=id;
+   if(/返回主菜单/.test(t))n.options.rows.push({key:nextOptionKey(n.options.rows),label:'返回主菜单',nextNodeId:rootNode(tr).nodeId,enabled:true});
+   else if(/返回上级/.test(t))n.options.rows.push({key:nextOptionKey(n.options.rows),label:'返回上级',nextNodeId:parent.nodeId,enabled:true});
+   changed.push('节点 '+id)}}}
+ var route=/(?:新增|添加)?选项\s*([1-9*#])\s*[:：]?\s*([^\n；;→>]+?)\s*(?:跳转|跳到|路由到|→|>)\s*([^\n；;。]+)/.exec(t);
+ if(route){var cur2=currentNode(),key=route[1],label2=route[2].trim(),targetName=route[3].trim(),target=null;
+  if(/主菜单|首页/.test(targetName))target=rootNode(tr);
+  else if(/上级/.test(targetName))target=findNode(tr,cur2.parentId);
+  else target=nodes(tr).find(n=>n.nodeId===targetName||n.label===targetName||n.label.indexOf(targetName)>=0);
+  if(target){cur2.options=cur2.options||{rows:[]};cur2.options.rows.push({key:key,label:label2,nextNodeId:target.nodeId,enabled:true});changed.push('路由')}}
+ if(/返回主菜单/.test(t)&&!add){var r=rootNode(tr),menuNode=currentNode();menuNode.options=menuNode.options||{rows:[]};menuNode.options.rows.push({key:nextOptionKey(menuNode.options.rows),label:'返回主菜单',nextNodeId:r?r.nodeId:'',enabled:true});changed.push('路由')}
+ else if(/返回上级/.test(t)&&!add){var backNode=currentNode();backNode.options=backNode.options||{rows:[]};backNode.options.rows.push({key:nextOptionKey(backNode.options.rows),label:'返回上级',nextNodeId:backNode.parentId||'',enabled:true});changed.push('路由')}
+ return changed;
+}
+function parseTierRanges(text){
+ var out=[],re=/(\d+)\s*[–\-~至]\s*(\d+)\s*天?(?:以上|以内)?\s*[:：]?\s*@?\s*(\d+(?:\.\d+)?)\s*%|(\d+)\s*天(?:以上|及以上的|起)\s*[:：]?\s*@?\s*(\d+(?:\.\d+)?)\s*%/g,m;
+ while((m=re.exec(text))){if(m[1])out.push({label:m[1]+'–'+m[2]+' 天',startDay:Number(m[1]),endDay:Number(m[2]),rate:Number(m[3]),cap:''});
+  else out.push({label:m[4]+' 天以上',startDay:Number(m[4]),endDay:'',rate:Number(m[5]),cap:''})}
+ return out}
+function parseRulesPrompt(text){
+ var t=norm(text),rows=cfg().algorithms.rows,changed=[];
+ var fee=/服务费\s*(\d+(?:\.\d+)?)\s*%|(\d+(?:\.\d+)?)\s*%\s*服务费/.exec(t),days=/(\d+)\s*天(?:期|期限)?/.exec(t),rate=/日利率\s*(\d+(?:\.\d+)?)\s*%|年化(?:利率)?\s*(\d+(?:\.\d+)?)\s*%/.exec(t),grace=/宽限期\s*(\d+)\s*天/.exec(t);
+ var feeVal=fee?(fee[1]||fee[2]):null;
+ var tiers=parseTierRanges(t),plan=selectedPlan();
+ var termMatch=/(\d+)\s*天(?:期|方案|期限)|(?:期限|方案)\s*[:：]?\s*(\d+)\s*天/.exec(t);
+ if(termMatch){var term=Number(termMatch[1]||termMatch[2]),matched=plans().find(function(p){return Number(p.tenorDays)===term});
+  if(!matched){var sc=selectedScheme(),usedPlanIds={};((sc.plans&&sc.plans.rows)||[]).forEach(function(p){usedPlanIds[p.planId]=1});var seq=1,pid;do{pid='PLAN-PROMPT-'+String(seq).padStart(2,'0');seq++}while(usedPlanIds[pid]);
+   matched={planId:pid,name:term+' 天期方案',isDefault:false,tenorDays:term,gracePeriodDays:0,serviceFeeMode:'percentage_of_principal',serviceFeeRate:0,rounding:'round_down',interestMode:'none',interestRate:0,interestBasis:'principal',interestTiers:{rows:[]},amountTiers:{rows:[]},penaltyMode:'none',penaltyBasis:'remaining_principal',oneTimePenaltyRate:0,dailyPenaltyRate:0,penaltyTiers:{rows:[]},principalRatio:100,feeRatio:100,autoDebitCycleDays:term};sc.plans.rows.push(matched);changed.push('方案 '+pid)}
+  plan=matched;S.planId=plan.planId;
+ }
+ var name=/(?:方案|期限)\s*[:：]\s*([^，。；\n]+)/.exec(t);
+ if(name&&/期限|天期/.test(name[1]))plan.name=name[1].trim();
+ if(feeVal){plan.serviceFeeMode='percentage_of_principal';plan.serviceFeeRate=Number(feeVal);cfg().productProfile.serviceFeeText='按实际借款本金 '+feeVal+'% 计收服务费（比例可配置）';changed.push('服务费')}
+ if(days){plan.tenorDays=Number(days[1]);cfg().productProfile.tenorDays=Number(days[1]);changed.push('期限')}
+ else if(/无固定期限|无固定到期日|当天划扣/.test(t)){plan.tenorDays=0;plan.gracePeriodDays=0;plan.autoDebitCycleDays=1;cfg().productProfile.tenorDays=0;changed.push('期限')}
+ if(rate){plan.interestMode='single';plan.interestRate=Number(rate[1]||rate[2]);cfg().productProfile.interestRateText='日利率 '+(rate[1]||rate[2])+'%';changed.push('利率')}
+ if(grace){plan.gracePeriodDays=Number(grace[1]);changed.push('宽限期')}
+ if(/按天数阶梯计息|天数阶梯计息/.test(t)){plan.interestMode='tiered_by_days';plan.interestTiers={rows:tiers};changed.push('计息阶梯')}
+ else if(/按金额阶梯计息|金额阶梯计息/.test(t)){plan.interestMode='tiered_by_amount';plan.amountTiers={rows:tiers};changed.push('计息阶梯')}
+ else if(/按天计息|日计息/.test(t)){plan.interestMode='daily';changed.push('计息方式')}
+ else if(/递减余额|剩余本金递减/.test(t)){plan.interestMode='reducing_balance';changed.push('计息方式')}
+ else if(/不计息/.test(t)){plan.interestMode='none';changed.push('计息方式')}
+ if(/罚息\s*0\s*%|无罚息|罚息为?\s*0/.test(t)){plan.penaltyMode='none';plan.penaltyTiers={rows:[]};plan.oneTimePenaltyRate=0;plan.dailyPenaltyRate=0;changed.push('罚息')}
+ else if(/一次性罚息/.test(t)){plan.penaltyMode='one_time';var ot=/一次性罚息\s*(\d+(?:\.\d+)?)\s*%/.exec(t);if(ot)plan.oneTimePenaltyRate=Number(ot[1]);changed.push('罚息方式')}
+ else if(/按天罚息|日罚息/.test(t)){plan.penaltyMode='daily';var dp=/日罚息\s*(\d+(?:\.\d+)?)\s*%/.exec(t);if(dp)plan.dailyPenaltyRate=Number(dp[1]);changed.push('罚息方式')}
+ else if(tiers.length&&/逾期|罚息/.test(t)){plan.penaltyMode='tiered';plan.penaltyTiers={rows:tiers};changed.push('逾期阶梯')}
+ if(/到期应还(?:总额)?(?:为|作)?(?:计收)?基准|罚息按到期应还/.test(t)){plan.penaltyBasis='total_due';changed.push('罚息基准')}
+ else if(/剩余未还本金/.test(t)){plan.penaltyBasis='remaining_principal';changed.push('罚息基准')}
+ if(/向下取整/.test(t))plan.rounding='round_down';else if(/向上取整/.test(t))plan.rounding='round_up';else if(/四舍五入/.test(t))plan.rounding='round_nearest';
+ if(/罚息/.test(t)||tiers.length){S.planId=plan.planId;S.ruleSub='quote';S.quoteInputs={}}
+ if(/公式\s*[:：]\s*([^\n；;。]+)/.exec(t)){
+  var hasExplicit=/公式\s*[:：]\s*([^\n；;。]+)/.exec(t),a=selectedAlgo();a.formulaSpec=aiGenerateFormula(hasExplicit[1].trim(),a.type);a.naturalLanguage=a.formulaSpec.naturalLanguage;a.params=a.formulaSpec.resultLabel+'：'+a.formulaSpec.expression;S.trialInputs[a.id]={};changed.push(a.id+' 公式')}
+ return changed;
+}
+function selectedAlgo(){var rows=cfg().algorithms.rows;var a=rows.find(x=>x.id===S.algId);if(!a){a=rows[0]||{id:'',name:'',type:'费用',formulaSpec:clone(ALG_TEMPLATES['费用'])};S.algId=a.id}return a}
+function runPrompt(text){
+ var t=norm(text),changed=[];
+ if(!t){toast('请输入修改要求');return}
+ if(S.left==='journey')changed=parseJourneyPrompt(t);
+ else if(S.left==='product')changed=parseProductPrompt(t);
+ else changed=parseRulesPrompt(t);
+ if(!changed.length)changed=['已按输入更新配置'];
+ afterEdit();toast('已更新：'+changed.slice(0,4).join('、'));
+}
+function runFile(text,name){
+ var a=parseProductPrompt(text),b=parseJourneyPrompt(text),c=parseRulesPrompt(text),all=a.concat(b,c);
+ cfg().prd.documents.rows.unshift({id:'AI-INTAKE',name:name||'BRD / PRD 文件',version:'AI',scope:norm(text).slice(0,120)});
+ afterEdit();toast('已生成配置：'+all.slice(0,4).join('、'));
+}
+function intakeText(text,source){
+ var clean=String(text||'').replace(/\s+/g,' ').trim();
+ if(!clean){toast('未获取到可解析内容');return 0}
+ var a=parseProductPrompt(clean),b=parseJourneyPrompt(clean),c=parseRulesPrompt(clean),all=a.concat(b,c);
+ cfg().prd.documents.rows.unshift({id:'AI-INTAKE',name:source||'外部资料',version:'AI',scope:clean.slice(0,120)});
+ if(!all.length)all=['已读取资料'];
+ afterEdit();return all.length;
+}
+const PROXY_URL = 'http://127.0.0.1:8765/api/fetch';
+async function intakeWiki(raw){
+ var url=String(raw||'').trim(),status=$('intake-status');
+ if(!/^https?:\/\//i.test(url)){status.textContent='请输入 http/https 链接';status.className='intake-status err';return}
+ status.textContent='正在获取资料…';status.className='intake-status';
+ try{
+  var resp=await fetch(PROXY_URL+'?url='+encodeURIComponent(url),{mode:'cors',cache:'no-store'});
+  var data=null;try{data=await resp.json()}catch(e){}
+  if(!resp.ok||!data||!data.ok||!data.text){
+   status.textContent='代理读取失败：'+(data&&data.error||('HTTP '+resp.status));status.className='intake-status err';
+   toast('请检查 Wiki 认证配置或代理服务');return;
+  }
+  var n=intakeText(data.text,data.title||url);
+  status.textContent='已更新 '+n+' 项';status.className='intake-status ok';
+  toast('已从链接填充配置');return;
+ }catch(e){
+  status.textContent='本地代理未启动';status.className='intake-status err';
+  toast('请先运行「启动Wiki代理.command」');
+ }
+}
+/* ============ validation ============ */
+function allNodes(){return trees().reduce((arr,t)=>arr.concat(nodes(t).filter(Boolean).map(n=>Object.assign({treeId:t.treeId},n))),[])}
+function validate(){
+ var issues=[],c=cfg();
+ if(!c.productProfile.opco||!c.productProfile.productName||!c.productProfile.entry)issues.push('产品属性未完整');
+ if(!trees().length)issues.push('缺少 1 级节点');
+ trees().forEach(t=>{
+  var list=nodes(t);if(!rootNode(t))issues.push('1 级节点 '+t.treeId+' 缺少根');
+  list.forEach(n=>{
+   if(Number(n.level)<1||Number(n.level)>5)issues.push('节点 '+n.nodeId+' 层级超出 1～5');
+   ((n.options&&n.options.rows)||[]).forEach(o=>{if(o.nextNodeId&&!findNode(t,o.nextNodeId))issues.push('节点 '+n.nodeId+' 路由目标无效');else if(!o.nextNodeId&&o.enabled!==false)issues.push('节点 '+n.nodeId+' 路由选项 '+o.key+' 未配置目标')});
+  });
+ });
+ c.algorithms.rows.forEach(a=>{try{evalFormula((a.formulaSpec||{}).expression||'',trialEnv(a))}catch(e){issues.push((a.id||'算法')+' 公式错误：'+e.message)}});
+ if(!schemes().length)issues.push('缺少金融方案');
+ schemes().forEach(function(sc){
+  if(!sc.schemeId)issues.push('金融方案缺少 ID');
+  var scPlans=(sc.plans&&sc.plans.rows)||[];
+  if(!scPlans.length)issues.push('金融方案 '+(sc.schemeId||'')+' 缺少期限方案');
+  scPlans.forEach(function(pl){if(!pl.planId)issues.push('费用试算方案缺少 ID');if(Number(pl.tenorDays)<0)issues.push('方案 '+pl.planId+' 期限无效')});
+ });
+ return {ok:issues.length===0,issues:issues};
+}
+function completeness(){
+ var fields=['opco','opcoCode','productName','productCode','entry','version','environment','currency','owner','serviceFeeText'],p=cfg().productProfile,filled=fields.filter(k=>String(p[k]||'').trim()).length;
+ var total=fields.length+1+cfg().algorithms.rows.length+cfg().notifications.rows.length+cfg().exceptions.rows.length;
+ return Math.round((filled+1+cfg().algorithms.rows.length+cfg().notifications.rows.length+cfg().exceptions.rows.length)/Math.max(total,1)*100);
+}
+
+/* ============ left renderers ============ */
+function field(path,label,type,opts,span){
+ var v=getPath(cfg(),path),id='f-'+path.replace(/\./g,'-'),cls='field'+(span?' span-2':''),input;
+ if(type==='bool')input='<div class="chk"><input type="checkbox" id="'+id+'" data-path="'+esc(path)+'" '+(v?'checked':'')+'><span>启用 / 是</span></div>';
+ else if(type==='select')input='<select id="'+id+'" data-path="'+esc(path)+'">'+(opts||[]).map(o=>'<option '+(String(v)===o?'selected':'')+'>'+esc(o)+'</option>').join('')+'</select>';
+ else if(type==='textarea')input='<textarea id="'+id+'" data-path="'+esc(path)+'">'+esc(v)+'</textarea>';
+ else input='<input id="'+id+'" type="'+(type==='number'?'number':'text')+'" data-path="'+esc(path)+'" value="'+esc(v)+'">';
+ return '<div class="'+cls+'"><span>'+esc(label)+'</span>'+input+'</div>';
+}
+function renderJourneyLeft(){
+ var t=activeTree(),cur=currentNode(),rows=nodes(t),byParent={};
+ rows.forEach(r=>{var k=r.parentId||'ROOT';(byParent[k]=byParent[k]||[]).push(r)});
+ var tabs='<div class="tree-tabs">'+trees().map(x=>'<button type="button" class="tree-tab '+(x.treeId===t.treeId?'is-active':'')+'" data-tree="'+esc(x.treeId)+'">'+esc((x.title||x.treeId).slice(0,22))+'<small>'+esc(x.entryCode||'')+'</small></button>').join('')+'<button type="button" class="tree-tab" data-add-tree="1">+ 新增 1 级节点</button></div>';
+ function jumpRowHtml(n,o,i,target,depth){
+  var tip='跳转路由：选项 '+(o.key||'')+'「'+(o.label||'')+'」→ L'+(target.level||1)+' · '+target.nodeId+'；点击定位到目标节点';
+  return '<button type="button" class="node-row jump-row" data-jump="'+esc(target.nodeId)+'" data-jump-from="'+esc(n.nodeId)+'" data-jump-idx="'+i+'" title="'+esc(tip)+'" style="padding-left:'+(8+depth*14)+'px"><span class="node-lv jump-lv">↪ 跳转</span><span class="jump-key">'+esc(o.key||'')+'</span><span class="jump-label">'+esc(o.label||target.label||target.nodeId||'')+'</span><span class="node-code jump-target">→ L'+esc(target.level||1)+' · '+esc(target.nodeId)+'</span></button>';
+ }
+ function nodeBlock(n,depth,seen){
+  if(depth>5)return '';
+  if((seen||[]).indexOf(n.nodeId)>=0)return '';
+  var active=n.nodeId===cur.nodeId;
+  var html='<button type="button" class="node-row '+(active?'is-active':'')+'" data-node="'+esc(n.nodeId)+'" style="padding-left:'+(8+(depth-1)*14)+'px"><span class="node-lv">L'+esc(n.level||depth)+'</span><span class="node-id">'+esc(n.nodeId)+'</span><span class="node-label">'+esc(treeNodeLabel(t,n))+'</span><span class="node-code">'+esc(n.code||'')+'</span></button>';
+  var canKid=Number(n.level||depth)<5&&depth<5,nextSeen=(seen||[]).concat([n.nodeId]),used={},inner='';
+  ((n.options&&n.options.rows)||[]).forEach(function(o,i){
+   if(!o||o.enabled===false||!o.nextNodeId)return;
+   var target=findNode(t,o.nextNodeId);if(!target)return;
+   if(target.parentId===n.nodeId&&canKid&&!used[target.nodeId]&&nextSeen.indexOf(target.nodeId)<0){used[target.nodeId]=1;inner+=nodeBlock(target,depth+1,nextSeen);return}
+   inner+=jumpRowHtml(n,o,i,target,depth);
+  });
+  if(canKid)(byParent[n.nodeId]||[]).forEach(function(k){if(used[k.nodeId]||nextSeen.indexOf(k.nodeId)>=0)return;used[k.nodeId]=1;inner+=nodeBlock(k,depth+1,nextSeen)});
+  return html+(inner?'<div>'+inner+'</div>':'');
+ }
+ function branch(parent,depth,seen){if(depth>5)return '';return (byParent[parent]||[]).map(n=>nodeBlock(n,depth,seen)).join('')}
+ var treeCard='<div class="card pad-card"><div class="section-head"><h3>树结构 · '+esc(t.title||t.treeId)+'</h3><div class="right"><button type="button" class="btn sm" data-add-child="1">+ 下级</button><button type="button" class="btn sm danger" data-del-node="1">删除</button></div></div><div class="node-list">'+(branch('ROOT',1,[])||'<div style="padding:10px;color:var(--muted);font-size:10px">暂无节点</div>')+'</div></div>';
+ var ti=trees().findIndex(x=>x.treeId===t.treeId),ni=nodes(t).findIndex(n=>n.nodeId===cur.nodeId),bp='journey.trees.rows.'+ti+'.nodes.rows.'+ni+'.';
+ var targets=routeTargets(t,cur.nodeId),routes=((cur.options&&cur.options.rows)||[]);
+ var routeHtml=routes.map((o,i)=>'<div class="route-row"><div><label>选项码</label><input data-route-path="'+esc(bp+'options.rows.'+i+'.key')+'" value="'+esc(o.key)+'"></div><div><label>选项文案</label><input data-route-path="'+esc(bp+'options.rows.'+i+'.label')+'" value="'+esc(o.label)+'"></div><div><label>路由目标</label><select data-route-path="'+esc(bp+'options.rows.'+i+'.nextNodeId')+'"><option value="">请选择目标</option>'+targets.map(x=>'<option value="'+esc(x.id)+'" '+(o.nextNodeId===x.id?'selected':'')+'>'+esc(x.label)+'</option>').join('')+'</select></div><div class="chk"><input type="checkbox" data-route-path="'+esc(bp+'options.rows.'+i+'.enabled')+'" '+(o.enabled!==false?'checked':'')+'></div><button type="button" class="icon-btn" data-del-route="'+esc(bp+'options.rows')+'" data-row="'+i+'">删</button></div>').join('');
+ var edit='<div class="card pad-card" style="margin-top:10px"><div class="section-head"><h3>信息填充 · L'+esc(cur.level||1)+' '+esc(cur.nodeId)+'</h3></div><div class="form-grid">'+
+  field(bp+'nodeId','节点 ID','text')+
+  '<div class="field"><span>节点层级</span><input value="L'+esc(cur.level||1)+'" disabled></div>'+
+  field(bp+'label','节点名称 / 展示文案','textarea',null,true)+
+  field(bp+'code','入口 / 短码','text',null,true)+
+  '</div><div class="section-head" style="margin-top:12px"><h3>路由关系</h3><button type="button" class="btn sm" data-add-route="1">+ 新增路由</button></div><div class="route-list">'+(routeHtml||'<div style="color:var(--muted);font-size:10px">暂未配置路由</div>')+'</div></div>';
+ return tabs+treeCard+edit;
+}
+function renderProductLeft(){
+ var tabs='<div class="sub-tabs" style="margin-bottom:10px"><button type="button" class="sub-tab '+(S.productSub==='basic'?'is-active':'')+'" data-sub="basic">基础属性</button><button type="button" class="sub-tab '+(S.productSub==='scheme'?'is-active':'')+'" data-sub="scheme">金融方案</button><button type="button" class="sub-tab '+(S.productSub==='notify'?'is-active':'')+'" data-sub="notify">通知文案</button><button type="button" class="sub-tab '+(S.productSub==='exception'?'is-active':'')+'" data-sub="exception">异常场景</button><button type="button" class="sub-tab '+(S.productSub==='rules'?'is-active':'')+'" data-sub="rules">特殊规则</button></div>';
+ var body='';
+ if(S.productSub==='basic'){
+  body='<div class="card pad-card"><div class="form-grid">'+
+   field('productProfile.opco','OPCO','text')+field('productProfile.opcoCode','OPCO Code','text')+
+   field('productProfile.productName','产品名称','text',null,true)+
+   field('productProfile.productCode','产品 Code','text')+field('productProfile.entry','主入口','text')+
+   field('productProfile.currency','币种','text')+field('productProfile.version','版本','text')+
+   field('productProfile.environment','环境','select',['TEST','UAT','PROD'])+field('productProfile.timezone','时区','text')+
+   field('productProfile.owner','产品负责人','text')+field('productProfile.approver','确认方','text')+
+   field('productProfile.status','状态','text')+field('productProfile.effectiveDate','生效日期','text')+
+   field('productProfile.amountSource','金额来源','text')+field('productProfile.tenorDays','借款期限天数（0 = 无固定期限）','number')+
+   field('productProfile.minAmount','最小金额','text')+field('productProfile.maxAmount','最大金额','text')+
+   field('productProfile.feeSource','费用来源','text')+field('productProfile.serviceFeeText','服务费口径','text')+
+   field('productProfile.repaymentOrder','还款顺序','text',null,true)+
+   field('productProfile.sourcePrd','关联 PRD','textarea',null,true)+
+  '</div></div>';
+ }else if(S.productSub==='scheme'){
+  body=renderSchemeConfig();
+ }else if(S.productSub==='notify'){
+  var nr=cfg().notifications.rows||[],cols=[{k:'event',l:'事件'},{k:'channel',l:'渠道'},{k:'lang',l:'语言'},{k:'msgKey',l:'文案 Key'},{k:'text',l:'文案模板',ta:1},{k:'enabled',l:'启用',b:1}];
+  body='<div class="section-head"><h3>通知文案</h3><button type="button" class="btn sm" data-add-row="notifications.rows">+ 新增</button></div><div class="table-wrap"><table><thead><tr>'+cols.map(c=>'<th>'+c.l+'</th>').join('')+'<th></th></tr></thead><tbody>'+nr.map((r,i)=>'<tr>'+cols.map(c=>'<td>'+(c.b?'<input type="checkbox" data-table="notifications.rows" data-row="'+i+'" data-col="'+c.k+'" '+(r[c.k]?'checked':'')+'>':(c.ta?'<textarea data-table="notifications.rows" data-row="'+i+'" data-col="'+c.k+'">'+esc(r[c.k])+'</textarea>':'<input data-table="notifications.rows" data-row="'+i+'" data-col="'+c.k+'" value="'+esc(r[c.k])+'">'))+'</td>').join('')+'<td><button type="button" class="icon-btn" data-del-row="notifications.rows" data-row="'+i+'">删</button></td></tr>').join('')+'</tbody></table></div>';
+ }else if(S.productSub==='exception'){
+  var er=cfg().exceptions.rows||[],ecols=[{k:'code',l:'异常码'},{k:'scene',l:'场景'},{k:'detect',l:'识别条件',ta:1},{k:'action',l:'系统动作',ta:1},{k:'notifyKey',l:'关联文案'},{k:'retry',l:'重试策略'},{k:'level',l:'级别'}];
+  body='<div class="section-head"><h3>异常场景</h3><button type="button" class="btn sm" data-add-row="exceptions.rows">+ 新增</button></div><div class="table-wrap"><table><thead><tr>'+ecols.map(c=>'<th>'+c.l+'</th>').join('')+'<th></th></tr></thead><tbody>'+er.map((r,i)=>'<tr>'+ecols.map(c=>'<td>'+(c.ta?'<textarea data-table="exceptions.rows" data-row="'+i+'" data-col="'+c.k+'">'+esc(r[c.k])+'</textarea>':'<input data-table="exceptions.rows" data-row="'+i+'" data-col="'+c.k+'" value="'+esc(r[c.k])+'">')+'</td>').join('')+'<td><button type="button" class="icon-btn" data-del-row="exceptions.rows" data-row="'+i+'">删</button></td></tr>').join('')+'</tbody></table></div>';
+ }else{
+  var sr=cfg().prd.specialRules.rows||[],scols=[{k:'id',l:'规则 ID'},{k:'title',l:'标题'},{k:'priority',l:'优先级'},{k:'text',l:'规则原文',ta:1}];
+  body='<div class="section-head"><h3>特殊规则</h3><button type="button" class="btn sm" data-add-row="prd.specialRules.rows">+ 新增</button></div><div class="table-wrap"><table><thead><tr>'+scols.map(c=>'<th>'+c.l+'</th>').join('')+'<th></th></tr></thead><tbody>'+sr.map((r,i)=>'<tr>'+scols.map(c=>'<td>'+(c.ta?'<textarea data-table="prd.specialRules.rows" data-row="'+i+'" data-col="'+c.k+'">'+esc(r[c.k])+'</textarea>':'<input data-table="prd.specialRules.rows" data-row="'+i+'" data-col="'+c.k+'" value="'+esc(r[c.k])+'">')+'</td>').join('')+'<td><button type="button" class="icon-btn" data-del-row="prd.specialRules.rows" data-row="'+i+'">删</button></td></tr>').join('')+'</tbody></table></div>';
+ }
+ return tabs+body;
+}
+function renderTierRows(path,rows,cols){
+ return (rows||[]).map((r,i)=>'<div class="tier-row">'+cols.map(c=>'<input data-table="'+esc(path)+'" data-row="'+i+'" data-col="'+esc(c.k)+'" value="'+esc(r[c.k]==null?'':r[c.k])+'" placeholder="'+esc(c.l)+'">').join('')+'<button type="button" class="icon-btn" data-del-row="'+esc(path)+'" data-row="'+i+'">删</button></div>').join('')}
+function renderSchemeConfig(){
+ var schemeRows=schemes(),sc=selectedScheme(),sIdx=schemeRows.findIndex(x=>x.schemeId===sc.schemeId),sp='algorithms.feeTrial.schemes.rows.'+Math.max(0,sIdx)+'.';
+ var schemeTabs='<div class="scheme-tabs">'+schemeRows.map(x=>'<button type="button" class="scheme-tab '+(x.schemeId===sc.schemeId?'is-active':'')+'" data-scheme="'+esc(x.schemeId)+'">'+esc(x.name||x.schemeId)+'</button>').join('')+'<button type="button" class="scheme-tab" data-add-scheme="1">+ 新增金融方案</button></div>';
+ var schemeCard='<div class="card pad-card"><div class="section-head"><h3>金融方案 · '+esc(sc.name||sc.schemeId)+'</h3><div class="right"><button type="button" class="btn sm" data-copy-scheme="'+esc(sc.schemeId)+'">复制</button><button type="button" class="btn sm danger" data-del-scheme="'+esc(sc.schemeId)+'" '+(schemeRows.length>1?'':'disabled')+'>删除</button></div></div><div class="form-grid">'+
+  field(sp+'schemeId','方案 ID','text')+field(sp+'name','方案名称','text')+
+  field(sp+'purpose','用途','text',null,true)+
+  field(sp+'disbursementTarget','放款到','text',null,true)+
+  field(sp+'amountMin','最小金额','text')+field(sp+'amountMax','最大金额','text')+
+  field(sp+'withdrawalRule','提用规则','textarea',null,true)+
+  field(sp+'feeBasis','计费基数','text')+field(sp+'ruleRef','规则编号','text')+
+  '<div class="field"><span>默认金融方案</span><div class="chk"><input type="checkbox" data-default-scheme="'+esc(sc.schemeId)+'" '+(sc.isDefault?'checked':'')+'><span>启用</span></div></div>'+
+  field(sp+'concurrency','并发规则','textarea',null,true)+
+ '</div></div>';
+ var planRows=plans(),p=selectedPlan(),idx=planRows.findIndex(x=>x.planId===p.planId),bp=sp+'plans.rows.'+Math.max(0,idx)+'.';
+ var planHeading='<div class="section-head" style="margin-top:12px"><h3>期限 / 费率方案</h3><span class="chip">'+planRows.length+'</span></div>';
+ var tabs='<div class="plan-tabs">'+planRows.map(x=>'<button type="button" class="plan-tab '+(x.planId===p.planId?'is-active':'')+'" data-plan="'+esc(x.planId)+'">'+esc(x.name||x.planId)+'</button>').join('')+'<button type="button" class="plan-tab" data-add-plan="1">+ 新增方案</button></div>';
+ var basic='<div class="card pad-card"><div class="section-head"><h3>方案基础</h3><div class="right"><button type="button" class="btn sm" data-copy-plan="'+esc(p.planId)+'">复制</button><button type="button" class="btn sm danger" data-del-plan="'+esc(p.planId)+'" '+(planRows.length>1?'':'disabled')+'>删除</button></div></div><div class="form-grid">'+
+  field(bp+'planId','方案 ID','text')+field(bp+'name','方案名称','text')+
+  field(bp+'tenorDays','期限（天，0 = 无固定期限）','number')+field(bp+'gracePeriodDays','宽限期（天，无固定期限时不适用）','number')+
+  '<div class="field"><span>服务费模式</span><select data-path="'+esc(bp+'serviceFeeMode')+'">'+FEE_MODES.map(x=>'<option '+(p.serviceFeeMode===x?'selected':'')+'>'+x+'</option>').join('')+'</select></div>'+
+  field(bp+'serviceFeeRate','服务费率（%）','number')+
+  '<div class="field"><span>舍入口径</span><select data-path="'+esc(bp+'rounding')+'">'+ROUND_MODES.map(x=>'<option '+(p.rounding===x?'selected':'')+'>'+x+'</option>').join('')+'</select></div>'+
+  '<div class="field"><span>默认方案</span><div class="chk"><input type="checkbox" data-default-plan="'+esc(p.planId)+'" '+(p.isDefault?'checked':'')+'><span>启用</span></div></div>'+
+ '</div></div>';
+ var interest='<div class="card pad-card" style="margin-top:10px"><div class="section-head"><h3>利息配置</h3></div><div class="form-grid">'+
+  '<div class="field"><span>计息方式</span><select data-path="'+esc(bp+'interestMode')+'">'+INTEREST_MODES.map(x=>'<option '+(p.interestMode===x?'selected':'')+'>'+x+'</option>').join('')+'</select></div>'+
+  '<div class="field"><span>计息基准</span><select data-path="'+esc(bp+'interestBasis')+'">'+INTEREST_BASIS.map(x=>'<option '+(p.interestBasis===x?'selected':'')+'>'+x+'</option>').join('')+'</select></div>'+
+  field(bp+'interestRate','利率（%）','number')+
+ '</div>'+
+ (p.interestMode==='tiered_by_days'?'<div class="tier-grid">'+renderTierRows(bp+'interestTiers.rows',(p.interestTiers&&p.interestTiers.rows)||[],[{k:'label',l:'名称'},{k:'startDay',l:'起天'},{k:'endDay',l:'止天'},{k:'rate',l:'日率%'},{k:'cap',l:'封顶'}])+'</div><button type="button" class="btn sm" data-add-tier="'+esc(bp+'interestTiers.rows')+'|day" style="margin-top:6px">+ 计息天阶</button>':'')+
+ (p.interestMode==='tiered_by_amount'?'<div class="tier-grid">'+renderTierRows(bp+'amountTiers.rows',(p.amountTiers&&p.amountTiers.rows)||[],[{k:'label',l:'名称'},{k:'startAmount',l:'起额'},{k:'endAmount',l:'止额'},{k:'rate',l:'利率%'},{k:'cap',l:'封顶'}])+'</div><button type="button" class="btn sm" data-add-tier="'+esc(bp+'amountTiers.rows')+'|amount" style="margin-top:6px">+ 计息额阶</button>':'')+
+ '</div>';
+ var penalty='<div class="card pad-card" style="margin-top:10px"><div class="section-head"><h3>逾期配置</h3></div><div class="form-grid">'+
+  '<div class="field"><span>罚息方式</span><select data-path="'+esc(bp+'penaltyMode')+'">'+PENALTY_MODES.map(x=>'<option '+(p.penaltyMode===x?'selected':'')+'>'+x+'</option>').join('')+'</select></div>'+
+  '<div class="field"><span>罚息基准</span><select data-path="'+esc(bp+'penaltyBasis')+'">'+PENALTY_BASIS.map(x=>'<option '+(p.penaltyBasis===x?'selected':'')+'>'+x+'</option>').join('')+'</select></div>'+
+  (p.penaltyMode==='one_time'?field(bp+'oneTimePenaltyRate','一次性罚息率（%）','number'):'')+
+  (p.penaltyMode==='daily'?field(bp+'dailyPenaltyRate','日罚息率（%）','number'):'')+
+ '</div>'+
+ (p.penaltyMode==='tiered'?'<div class="tier-grid">'+renderTierRows(bp+'penaltyTiers.rows',(p.penaltyTiers&&p.penaltyTiers.rows)||[],[{k:'label',l:'名称'},{k:'startDay',l:'起天'},{k:'endDay',l:'止天'},{k:'rate',l:'日率%'},{k:'cap',l:'封顶'}])+'</div><button type="button" class="btn sm" data-add-tier="'+esc(bp+'penaltyTiers.rows')+'|day" style="margin-top:6px">+ 逾期阶梯</button>':'')+
+ '</div>';
+ return schemeTabs+schemeCard+planHeading+tabs+basic+interest+penalty;
+}
+function renderFormulaRule(){
+ var algs=cfg().algorithms.rows||[],a=selectedAlgo(),idx=algs.findIndex(x=>x.id===a.id),p='algorithms.rows.'+idx+'.',sp=a.formulaSpec||clone(ALG_TEMPLATES[a.type]||ALG_TEMPLATES['费用']);
+ var list='<div class="section-head"><h3>算法目录</h3><button type="button" class="btn sm" data-add-alg="1">+ 新增算法</button></div><div class="alg-list">'+algs.map(x=>'<button type="button" class="alg-card '+(x.id===a.id?'is-active':'')+'" data-alg="'+esc(x.id)+'"><div class="top"><b>'+esc(x.name||x.id)+'</b><span class="chip '+(x.active?'green':'')+'">'+esc(x.type||'算法')+'</span></div><small>'+esc((x.formulaSpec||{}).expression||'')+'</small></button>').join('')+'</div>';
+ var base='<div class="card pad-card" style="margin-top:10px"><div class="section-head"><h3>算法信息 · '+esc(a.id)+'</h3><button type="button" class="btn sm danger" data-del-alg="'+esc(a.id)+'" '+(algs.length>1?'':'disabled')+'>删除</button></div><div class="form-grid">'+
+  field(p+'id','算法 ID','text')+field(p+'name','算法名称','text')+field(p+'type','算法类型','select',TYPES)+field(p+'priority','优先级','text')+
+  field(p+'condition','生效条件','text',null,true)+field(p+'source','PRD 依据','text',null,true)+field(p+'active','当前生效','bool')+
+ '</div></div>';
+ var gen='<div class="card pad-card" style="margin-top:10px"><div class="section-head"><h3>口径描述与公式</h3><button type="button" class="btn sm primary" data-generate="1">生成结构化公式</button></div><div class="form-grid">'+
+  field(p+'naturalLanguage','业务口径描述','textarea',null,true)+field(p+'formulaSpec.expression','可执行公式','text',null,true)+
+  field(p+'formulaSpec.resultLabel','结果名称','text')+field(p+'formulaSpec.unit','结果单位','text')+
+  '<div class="field"><span>结果精度</span><select data-path="'+esc(p+'formulaSpec.rounding')+'">'+['none','0','2','down','up'].map(x=>'<option '+(String(sp.rounding)===x?'selected':'')+'>'+x+'</option>').join('')+'</select></div>'+
+ '</div><div class="section-head" style="margin-top:10px"><h3>公式变量</h3><button type="button" class="btn sm" data-add-var="1">+ 新增变量</button></div>'+
+ ((sp.variables&&sp.variables.rows)||[]).map((v,i)=>'<div class="var-row"><input data-table="'+esc(p+'formulaSpec.variables.rows')+'" data-row="'+i+'" data-col="key" value="'+esc(v.key)+'" placeholder="变量名"><input data-table="'+esc(p+'formulaSpec.variables.rows')+'" data-row="'+i+'" data-col="label" value="'+esc(v.label)+'" placeholder="说明"><input data-table="'+esc(p+'formulaSpec.variables.rows')+'" data-row="'+i+'" data-col="default" value="'+esc(v.default)+'" placeholder="默认值"><input data-table="'+esc(p+'formulaSpec.variables.rows')+'" data-row="'+i+'" data-col="unit" value="'+esc(v.unit)+'" placeholder="单位"><button type="button" class="icon-btn" data-del-row="'+esc(p+'formulaSpec.variables.rows')+'" data-row="'+i+'">删</button></div>').join('')+
+ '</div>';
+ return list+base+gen;
+}
+function renderTrialReadOnly(){
+ var sc=selectedScheme(),rows=plans(),current=selectedPlan(),roundMap={round_up:'向上取整',round_down:'向下取整',round_nearest:'四舍五入'};
+ var note=sc.schemeId==='SCH-FALLBACK'?'Fallback：ACL 不能覆盖 Shortfall 时，按 ACL 提供较小话费贷款（Take Max Loan (ACL)）；不自动订购原套餐':'Shortfall 金额 = 套餐价格 P − 套餐可用余额 B（MA + DA86）；服务费按实际借款本金计收';
+ var cards=rows.map(function(p){
+  var tenor=Number(p.tenorDays)||0,feeRate=Number(p.serviceFeeRate)||0,feeText=p.serviceFeeMode==='one_time'?feeRate+'（一次性固定额）':feeRate+'% · 按实际借款本金';
+  var interestMode=p.interestMode||'none',interestTiers=(p.interestTiers&&p.interestTiers.rows)||[],interestRate=Number(p.interestRate)||0;
+  var interestText=interestMode==='none'?'不计息':interestMode==='daily'?'日利率 '+interestRate+'%':interestMode==='reducing_balance'?'递减余额 '+interestRate+'%':interestMode==='tiered_by_days'?'按天数阶梯（'+interestTiers.length+' 档）':interestMode==='tiered_by_amount'?'按金额阶梯（'+interestTiers.length+' 档）':interestRate+'%';
+  var penaltyMode=p.penaltyMode||'none',penaltyTiers=(p.penaltyTiers&&p.penaltyTiers.rows)||[];
+  var penaltyText=penaltyMode==='one_time'?'一次性 '+(Number(p.oneTimePenaltyRate)||0)+'%':penaltyMode==='daily'?'日罚息 '+(Number(p.dailyPenaltyRate)||0)+'%':penaltyMode==='tiered'?'按天阶梯（'+penaltyTiers.length+' 档）':'0%（可配置）';
+  var tierText='';
+  if(penaltyTiers.length)tierText='逾期阶梯：'+penaltyTiers.map(function(t){return (t.label||((t.startDay||'')+'–'+(t.endDay===''||t.endDay==null?'∞':t.endDay)))+' '+t.rate+'%/天'}).join(' · ');
+  else if(interestTiers.length)tierText='计息阶梯：'+interestTiers.map(function(t){return (t.label||((t.startDay||'')+'–'+(t.endDay===''||t.endDay==null?'∞':t.endDay)))+' '+t.rate+'%/天'}).join(' · ');
+  var noteText=[note,tierText].filter(Boolean).join(' ');
+  return '<div class="readonly-plan '+(p.planId===current.planId?'is-current':'')+'"><div class="readonly-plan-head"><span class="detail-code">'+esc(p.planId)+'</span><b>'+esc(p.name||p.planId)+'</b>'+(p.isDefault?'<span class="detail-badge ok">默认</span>':'')+'</div><div class="readonly-plan-grid">'+
+   '<div><span>期限</span><b>'+esc(tenor>0?tenor+' 天':'无固定期限（当天划扣）')+'</b></div><div><span>宽限期</span><b>'+esc(tenor>0?(Number(p.gracePeriodDays)||0)+' 天':'不适用')+'</b></div>'+
+   '<div><span>服务费</span><b>'+esc(feeText)+'</b></div><div><span>计息</span><b>'+esc(interestText)+'</b></div>'+
+   '<div><span>罚息</span><b>'+esc(penaltyText)+'</b></div><div><span>舍入</span><b>'+esc(roundMap[p.rounding]||p.rounding||'—')+'</b></div></div>'+
+   (noteText?'<div class="readonly-tiers">'+esc(noteText)+'</div>':'')+'</div>';
+ }).join('');
+ return '<div class="card pad-card"><div class="section-head"><h3>试算方案 · 只读</h3><span class="chip">'+esc(sc.name||sc.schemeId)+'</span></div><div class="readonly-plan-list">'+(cards||'<div class="detail-empty">暂无试算方案</div>')+'</div></div>';
+}
+function renderRulesLeft(){
+ return renderTrialReadOnly();
+}
+
+/* ============ right renderers ============ */
+function deviceHtml(){
+ var t=previewTree(),n=previewNode(),opts=previewOptions(t,n),p=cfg().productProfile;
+ var code=n.code||t.entryCode||p.entry||'*121#';
+ var optHtml=opts.length?opts.map(o=>'<button type="button" class="ussd-opt" data-dev-opt="'+esc(o.key)+'"><b>'+esc(o.key)+'.</b><span>'+esc(o.label||o.nextNodeId||'继续')+'</span></button>').join(''):'<div style="color:#9fb2c9;font-size:9px">终点节点</div>';
+ return '<div class="device"><div class="device-top"><span class="led"></span><span class="speaker"></span></div>'+
+ '<div class="screen"><div class="screen-head"><span>'+esc(code)+'</span><span>L'+esc(n.level||1)+' · '+esc(n.nodeId)+'</span></div>'+
+ '<div class="screen-body"><div class="ussd-code">'+esc(code)+'</div><div class="ussd-title">'+esc(n.label)+'</div>'+
+ '<div class="ussd-options">'+optHtml+'</div></div>'+
+ '<div class="inrow"><input id="ussd-input" value="'+esc(S.pendingInput)+'" placeholder="输入选项" readonly></div>'+
+ '<div class="actions"><button type="button" class="action" data-dev-key="*">Cancel</button><button type="button" class="action" data-dev-key="#">Send</button></div></div>'+
+ '<div class="keys">'+['1','2','3','4','5','6','7','8','9'].map(k=>'<button type="button" class="key" data-dev-key="'+k+'">'+k+'</button>').join('')+
+ '<button type="button" class="key" data-dev-key="*"><b>*</b><small>返回</small></button><button type="button" class="key" data-dev-key="0"><b>0</b><small>重置</small></button><button type="button" class="key" data-dev-key="#"><b>#</b><small>确认</small></button></div></div>';
+}
+function detailPanelHtml(c){
+ var tabs=[{key:'notifications',label:'通知文案',count:(c.notifications.rows||[]).length},{key:'exceptions',label:'异常场景',count:(c.exceptions.rows||[]).length},{key:'rules',label:'特殊规则',count:(c.prd.specialRules.rows||[]).length}];
+ var active=S.detailTab||'notifications';if(!tabs.some(function(x){return x.key===active}))active='notifications';
+ var tabHtml='<div class="detail-tabs" role="tablist">'+tabs.map(function(x){return '<button type="button" class="detail-tab '+(x.key===active?'is-active':'')+'" data-detail-tab="'+x.key+'" role="tab" aria-selected="'+(x.key===active)+'">'+x.label+'<b>'+x.count+'</b></button>'}).join('')+'</div>';
+ var body='';
+ if(active==='notifications'){
+  var nr=c.notifications.rows||[];
+  body=nr.length?nr.map(function(r){
+   var meta=[r.channel,r.lang].filter(Boolean).join(' · '),foot=[];
+   if(r.msgKey)foot.push('<span>Key</span><code>'+esc(r.msgKey)+'</code>');
+   if(r.variables)foot.push('<span>变量</span><code>'+esc(r.variables)+'</code>');
+   return '<div class="detail-item"><div class="detail-item-head"><span class="detail-code">'+esc(r.id||'MSG')+'</span><b>'+esc(r.event||'通知事件')+'</b>'+(meta?'<span class="detail-meta">'+esc(meta)+'</span>':'')+(r.enabled===false?'<span class="detail-badge red">停用</span>':'')+'</div><div class="detail-text">'+esc(r.text||'未配置文案')+'</div>'+(foot.length?'<div class="detail-foot">'+foot.join('')+'</div>':'')+'</div>';
+  }).join(''):'<div class="detail-empty">暂无通知文案</div>';
+ }else if(active==='exceptions'){
+  var er=c.exceptions.rows||[];
+  body=er.length?er.map(function(r){
+   var cls=r.level==='阻断'?'red':(r.level==='补偿'?'warn':'ok'),related=r.related?'<span class="detail-meta">关联 '+esc(r.related)+'</span>':'';
+   return '<div class="detail-item"><div class="detail-item-head"><span class="detail-code">'+esc(r.code||'EX')+'</span><b>'+esc(r.scene||'异常场景')+'</b>'+related+(r.level?'<span class="detail-badge '+cls+'">'+esc(r.level)+'</span>':'')+'</div><div class="detail-grid"><div><span>识别条件</span><p>'+esc(r.detect||'-')+'</p></div><div><span>处理动作</span><p>'+esc(r.action||'-')+'</p></div><div><span>通知 Key</span><p>'+esc(r.notifyKey||'-')+'</p></div><div><span>重试策略</span><p>'+esc(r.retry||'-')+'</p></div></div></div>';
+  }).join(''):'<div class="detail-empty">暂无异常场景</div>';
+ }else{
+  var sr=c.prd.specialRules.rows||[];
+  body=sr.length?sr.map(function(r){
+   var cls=r.priority==='红线'?'red':(r.priority==='高'?'warn':'ok');
+   return '<div class="detail-item"><div class="detail-item-head"><span class="detail-code">'+esc(r.id||'S')+'</span><b>'+esc(r.title||'特殊规则')+'</b>'+(r.part?'<span class="detail-meta">'+esc(r.part)+'</span>':'')+(r.priority?'<span class="detail-badge '+cls+'">'+esc(r.priority)+'</span>':'')+'</div><div class="detail-text">'+esc(r.text||'')+'</div></div>';
+  }).join(''):'<div class="detail-empty">暂无特殊规则</div>';
+ }
+ return '<div class="detail-panel">'+tabHtml+'<div class="detail-list">'+body+'</div></div>';
+}
+function infoCardHtml(){
+ var c=cfg(),p=c.productProfile;
+ var schemeRows=schemes(),schemeSummary=schemeRows.length?schemeRows.map(x=>x.name||x.schemeId).join(' / '):'-';
+ var cur=p.currency||'';
+ var amountText=v=>v==null||v===''?'未设置':String(v)+(cur?' '+cur:'');
+ var tenorText=Number(p.tenorDays)>0?Number(p.tenorDays)+' 天':'无固定期限（当天划扣）';
+ var pairs=[
+  ['OPCO',(p.opco||'')+(p.opcoCode?' · '+p.opcoCode:''),false],
+  ['产品名称',p.productName,false],
+  ['产品 Code',p.productCode,false],
+  ['主入口',p.entry,false],
+  ['版本 / 环境',(p.version||'')+' · '+(p.environment||''),false],
+  ['币种 / 时区',(p.currency||'')+' · '+(p.timezone||''),false],
+  ['状态',p.status,false],
+  ['生效日期',p.effectiveDate,false],
+  ['产品负责人',p.owner,false],
+  ['确认方',p.approver,true],
+  ['最小金额',amountText(p.minAmount),false],
+  ['最大金额',amountText(p.maxAmount),false],
+  ['借款期限',tenorText,false],
+  ['金融方案',schemeSummary,true],
+  ['金额来源',p.amountSource,true],
+  ['费用来源',p.feeSource,true],
+  ['服务费口径',p.serviceFeeText,true],
+  ['还款顺序',p.repaymentOrder,true],
+  ['关联 PRD',p.sourcePrd,true]
+ ];
+ return '<div class="card info-card"><div class="mini-head"><h3>产品信息</h3>'+(S.snapshot?'':'<button type="button" class="btn sm ghost" data-goto="product">编辑 →</button>')+'</div><div class="kv-grid">'+pairs.map(function(kv){var v=kv[1]==null||kv[1]===''?'未设置':String(kv[1]);return '<div class="kv'+(kv[2]?' span-2 wrap':'')+'"><span>'+esc(kv[0])+'</span><b title="'+esc(v)+'">'+esc(v)+'</b></div>'}).join('')+'</div>'+detailPanelHtml(c)+'</div>';
+}
+function trialCardHtml(){
+ var sc=selectedScheme(),scRows=schemes(),p=selectedPlan(),v=quoteValues(),cur=cfg().productProfile.currency||'',q=computePlanQuote(v.amount,p,v.overdueDays,v.days,v.remainingPrincipal);
+ var roundMap={round_up:'向上取整',round_down:'向下取整',round_nearest:'四舍五入'},feeRate=Number(p.serviceFeeRate)||0;
+ var feeModeText=p.serviceFeeMode==='one_time'?feeRate+'（一次性固定额）':feeRate+'% · 按实际借款本金';
+ var feeLabel=feeModeText+' · '+(roundMap[p.rounding]||p.rounding||'');
+ var showDays=Number(p.tenorDays)>0||(p.interestMode&&p.interestMode!=='none'),showPenalty=(p.penaltyMode||'none')!=='none';
+ var note=sc.schemeId==='SCH-FALLBACK'?'口径：ACL 不能覆盖 Shortfall 时，按 ACL 提供较小话费贷款（Take Max Loan (ACL)）；不自动订购原套餐。':'口径：Shortfall = 套餐价格 P − 套餐可用余额 B（MA + DA86）；ACL 不能覆盖 Shortfall 时按 ACL 提供 Fallback 话费贷款，不自动订购原套餐。';
+ var schemeTabs='<div class="scheme-tabs">'+scRows.map(x=>'<button type="button" class="scheme-tab '+(x.schemeId===sc.schemeId?'is-active':'')+'" data-scheme="'+esc(x.schemeId)+'">'+esc(x.name||x.schemeId)+'</button>').join('')+'</div>';
+ var minRaw=String(sc.amountMin==null?'':sc.amountMin).replace(/,/g,''),maxRaw=String(sc.amountMax==null?'':sc.amountMax).replace(/,/g,''),hasMin=minRaw!==''&&!isNaN(Number(minRaw)),hasMax=maxRaw!==''&&!isNaN(Number(maxRaw)),rangeText=(hasMin||hasMax)?((hasMin?Number(minRaw).toLocaleString('zh-CN'):'0')+' – '+(hasMax?Number(maxRaw).toLocaleString('zh-CN'):'不限')+(cur?' '+cur:'')):'',outOfRange=(hasMin&&v.amount<Number(minRaw))||(hasMax&&v.amount>Number(maxRaw));
+ var rangeHint=rangeText?'<div class="scheme-range'+(outOfRange?' warn':'')+'"><span>金额范围</span><b>'+esc(rangeText)+'</b>'+(outOfRange?'<em>当前金额超出范围</em>':'')+'</div>':'';
+ var planTabs=plans().length>1?'<div class="trial-pill">'+plans().map(x=>'<button type="button" class="trial-pill '+(x.planId===p.planId?'is-active':'')+'" data-plan="'+esc(x.planId)+'" style="margin-right:4px">'+esc(x.name||x.planId)+'</button>').join('')+'</div>':'';
+ var inputs='<div class="quote-inputs">'+
+  '<div class="field"><span>选择方案</span><select data-quote-key="__plan">'+plans().map(x=>'<option value="'+esc(x.planId)+'" '+(x.planId===p.planId?'selected':'')+'>'+esc(x.name||x.planId)+'</option>').join('')+'</select></div>'+
+  '<div class="field"><span>借款金额（'+esc(cur)+'）</span><input type="number" min="0" data-quote-key="amount" value="'+esc(v.amount)+'"></div>'+
+  (showDays?'<div class="field"><span>计息 / 使用天数</span><input type="number" min="0" data-quote-key="days" value="'+esc(v.days)+'"></div>':'')+
+  (showPenalty?'<div class="field"><span>逾期天数（试算罚息）</span><input type="number" min="0" data-quote-key="overdueDays" value="'+esc(v.overdueDays)+'"></div>':'')+
+  (showPenalty?'<div class="field"><span>展期时剩余本金（'+esc(cur)+'）</span><input type="number" min="0" data-quote-key="remainingPrincipal" value="'+esc(v.remainingPrincipal)+'"></div>':'')+
+  '<div class="field"><span>服务费口径</span><input value="'+esc(feeLabel)+'" readonly></div>'+
+ '</div>';
+ return '<div class="card trial-card"><div class="mini-head"><h3>规则试算 · 费用试算</h3><div class="right"><button type="button" class="btn sm ghost" data-trial-reset="1">恢复默认值</button>'+(S.snapshot?'':'<button type="button" class="btn sm ghost" data-goto="rules">编辑 →</button>')+'</div></div>'+
+ schemeTabs+rangeHint+planTabs+inputs+'<div class="readonly-tiers" style="margin-bottom:10px">'+esc(note)+'</div>'+quoteResultHtml(q)+schemeDetailsHtml(sc)+'</div>';
+}
+function renderStatus(){
+ var c=cfg(),p=c.productProfile,v=validate(),pct=completeness();
+ $('brand-sub').textContent=p.opcoCode+' · '+p.productName+' · '+p.version;
+ $('status-chip').innerHTML='<span class="status-dot '+(v.ok?'':'warn')+'"></span>'+(v.ok?'校验通过':'校验 '+v.issues.length+' 项')+' · '+pct+'% · '+esc(c.governance.fingerprint||'');
+ syncProductHeader();
+}
+function syncPreviewCollapse(){
+ var studio=document.querySelector('.studio'),btn=$('preview-toggle');if(!studio||!btn)return;
+ var level=Number(S.previewLevel)||0,hidden=level===2,label=hidden?'展开预览':'收起预览';
+ studio.classList.toggle('preview-ussd',level===1);
+ studio.classList.toggle('preview-collapsed',hidden);
+ btn.setAttribute('aria-expanded',hidden?'false':'true');
+ btn.title=level===0?'收起为 USSD 预览':level===1?'再次收起，完全隐藏预览':'展开完整预览';
+ btn.setAttribute('aria-label',label);
+ var txt=btn.querySelector('.preview-toggle-text');if(txt)txt.textContent=label;
+}
+function renderPreview(){
+ var t=previewTree(),sc='<div class="scenario-tabs">'+trees().map(x=>'<button type="button" class="scenario-btn '+(x.treeId===t.treeId?'is-active':'')+'" data-tree="'+esc(x.treeId)+'">'+esc((x.title||x.treeId).slice(0,24))+'</button>').join('')+'</div>';
+ $('right-grid').innerHTML='<div class="device-col">'+sc+deviceHtml()+'</div><div class="snapshot-col">'+infoCardHtml()+trialCardHtml()+'</div>';
+}
+function syncFieldDom(path){
+ var c=cfg(),m=/^journey\.trees\.rows\.(\d+)\.nodes\.rows\.(\d+)\.(label|code)$/.exec(path);
+ if(m){
+  var tr=(c.journey.trees.rows||[])[Number(m[1])],n=nodes(tr)[Number(m[2])];if(!n)return;
+  var row=Array.from(document.querySelectorAll('.node-row')).find(x=>x.dataset.node===n.nodeId);
+  if(row){var label=row.querySelector('.node-label'),code=row.querySelector('.node-code');if(label)label.textContent=treeNodeLabel(tr,n);if(code)code.textContent=n.code||''}
+  if(Number(n.level||1)===1){
+   var tab=Array.from(document.querySelectorAll('.tree-tab')).find(x=>x.dataset.tree===tr.treeId);
+   if(tab){if(tab.firstChild&&tab.firstChild.nodeType===3)tab.firstChild.nodeValue=(tr.title||tr.treeId).slice(0,22);var sub=tab.querySelector('small');if(sub)sub.textContent=tr.entryCode||''}
+   var list=document.querySelector('#left-body .node-list'),card=list&&list.closest('.pad-card'),title=card&&card.querySelector('.section-head h3');if(title)title.textContent='树结构 · '+(tr.title||tr.treeId);
+  }
+  return;
+ }
+ var rlm=/^journey\.trees\.rows\.(\d+)\.nodes\.rows\.(\d+)\.options\.rows\.(\d+)\.(label|key)$/.exec(path);
+ if(rlm){
+  var rtr=(c.journey.trees.rows||[])[Number(rlm[1])],parent=nodes(rtr)[Number(rlm[2])],opt=((parent&&parent.options&&parent.options.rows)||[])[Number(rlm[3])];
+  if(!parent||!opt)return;
+  var child=opt.nextNodeId?findNode(rtr,opt.nextNodeId):null,childRow=child?Array.from(document.querySelectorAll('.node-row')).find(x=>x.dataset.node===child.nodeId):null;
+  if(childRow&&child.parentId===parent.nodeId&&!childRow.classList.contains('jump-row')){if(rlm[4]==='label'){var childLabel=childRow.querySelector('.node-label');if(childLabel)childLabel.textContent=treeNodeLabel(rtr,child)}return}
+  var jumpRow=Array.from(document.querySelectorAll('.jump-row')).find(x=>x.dataset.jumpFrom===parent.nodeId&&Number(x.dataset.jumpIdx)===Number(rlm[3]));
+  if(jumpRow){if(rlm[4]==='label'){var jl=jumpRow.querySelector('.jump-label');if(jl)jl.textContent=opt.label||(child&&(child.label||child.nodeId))||''}else{var jk=jumpRow.querySelector('.jump-key');if(jk)jk.textContent=opt.key||''}}
+  return;
+ }
+ var sm=/^algorithms\.feeTrial\.schemes\.rows\.(\d+)\.name$/.exec(path);
+ if(sm){var sc=((c.algorithms.feeTrial||{}).schemes||{}).rows[Number(sm[1])];if(!sc)return;var st=Array.from(document.querySelectorAll('.scheme-tab')).find(x=>x.dataset.scheme===sc.schemeId);if(st)st.textContent=sc.name||sc.schemeId;return}
+ var pm=/^algorithms\.feeTrial\.schemes\.rows\.(\d+)\.plans\.rows\.(\d+)\.name$/.exec(path);
+ if(pm){var p=((((c.algorithms.feeTrial||{}).schemes||{}).rows[Number(pm[1])]||{}).plans||{}).rows[Number(pm[2])];if(!p)return;var planTab=Array.from(document.querySelectorAll('.plan-tab')).find(x=>x.dataset.plan===p.planId);if(planTab)planTab.textContent=p.name||p.planId;return}
+ var am=/^algorithms\.rows\.(\d+)\.(name|formulaSpec\.expression)$/.exec(path);
+ if(am){var a=(c.algorithms.rows||[])[Number(am[1])];if(!a)return;var cardEl=Array.from(document.querySelectorAll('.alg-card')).find(x=>x.dataset.alg===a.id);if(!cardEl)return;if(am[2]==='name'){var b=cardEl.querySelector('.top b');if(b)b.textContent=a.name||a.id}else{var small=cardEl.querySelector('small');if(small)small.textContent=(a.formulaSpec||{}).expression||''}}
+}
+function afterLiveEdit(path){cfg().governance.fingerprint=fingerprint();save();syncFieldDom(path||'');renderStatus();renderPreview()}
+function render(){
+ renderStatus();
+ syncPreviewCollapse();
+ $('prompt-input').placeholder=PROMPT_PLACEHOLDERS[S.left]||'输入修改要求';
+ document.querySelectorAll('[data-left]').forEach(b=>b.classList.toggle('is-active',b.dataset.left===S.left));
+ $('left-body').innerHTML=S.left==='journey'?renderJourneyLeft():(S.left==='product'?renderProductLeft():renderRulesLeft());
+ renderPreview();
+}
+
+/* ============ exports ============ */
+function mdCell(v){return String(v??'').replace(/\|/g,'\\|').replace(/\n/g,' ')}
+function mdTable(rows,cols){return '| '+cols.map(c=>c.l).join(' | ')+' |\n| '+cols.map(()=>'---').join(' | ')+' |\n'+rows.map(r=>'| '+cols.map(c=>mdCell(typeof c.get==='function'?c.get(r):r[c.k])).join(' | ')+' |').join('\n')}
+function buildPrd(){
+ var c=cfg(),p=c.productProfile,prd=c.prd,today=new Date().toISOString().slice(0,10);
+ var out=[];
+ out.push('## 文档信息','');out.push('| 项目 | 内容 |','| --- | --- |');
+ out.push('| 项目 | '+mdCell(p.opco+' · '+p.productName)+' |');
+ out.push('| 文档内容 | 在线交易产品上线交付 PRD |');
+ out.push('| 文档名称 | '+mdCell(p.productName+' PRD')+' |');
+ out.push('| 文档版本 | '+mdCell(p.version)+' |');
+ out.push('| 编写人 | '+mdCell(p.owner)+' |');
+ out.push('| 校验人 | '+mdCell(p.approver)+' |');
+ out.push('| 编写日期 | '+today+' |');
+ out.push('| 状态 | '+mdCell(p.status)+' |');
+ out.push('| 关联需求 | '+mdCell(p.sourcePrd)+' |');
+ out.push('| 产品原型 | 上线交付_配置平台 |');
+ out.push('');
+ if((prd.versions.rows||[]).length)out.push('| 版本 | 日期 | 修订人 | 修订说明 |','| --- | --- | --- | --- |',prd.versions.rows.map(r=>'| '+[r.version,r.date,r.who,r.what].map(mdCell).join(' | ')+' |').join('\n'),'');
+ out.push('| 术语 / 缩写 | 说明 |','| --- | --- |');
+ [['OPCO','运营国家 / 地区主体'],['USSD','非结构化补充数据业务菜单交互'],['ACL','可用授信额度'],['TCL','总授信额度'],['CSM','套餐订购引擎，负责套餐菜单、扣费激活与失败 RTN'],['LMS','Mindigital 贷款管理系统：报价、放款、债务、履约编排'],['AIR','账户与余额系统：GetAccountDetails / GetBalanceAndDate / UpdateBalanceAndDate'],['DE','授信决策引擎：计算/读取有效 TCL'],['RTN','失败购买通知（Failed Bundle Purchase RTN）'],['DA 86 / 667 / 668','可消费话费账户 / 贷款本金债务账户 / 贷款费用债务账户'],['Shortfall','套餐资金缺口贷款，补足后带扣费订购原套餐'],['Fallback','较小话费贷款，不自动购买原套餐'],['Optasia','对外平台，Optasia 用户的 offer 与贷款走原平台'],['SMSC','短信中心，SMPP MT 发送贷款通知']].forEach(r=>out.push('| '+r[0]+' | '+r[1]+' |'));
+ out.push('');
+ out.push('### 1. 文档概述','','#### 1.1 文档目的');
+ out.push('本文档定义 '+p.opco+'「'+p.productName+'」在 '+p.environment+' 环境的在线交易产品上线范围、功能规则、算法口径、通知文案与异常兜底，供业务、产品、研发对齐。','');
+ out.push('#### 1.2 文档范围','覆盖 USSD 用户旅程、产品属性、算法规则、通知文案与异常场景。');
+ out.push('In Scope：'+prd.scope.inScope+'');
+ out.push('Out of Scope：'+prd.scope.outScope+'');
+ var reds=(prd.specialRules.rows||[]).filter(r=>r.priority==='红线');
+ if(reds.length){out.push('','#### 1.3 通用全局规则');reds.forEach(r=>out.push('- '+r.text))}
+ out.push('','### 2. 项目背景与建设目标','','#### 2.1 业务背景');
+ out.push('- '+p.productName+' 通过 '+p.entry+' 提供在线交易能力。');
+ out.push('- 依赖系统：'+prd.scope.dependency+'。');
+ out.push('- 关联依据：'+p.sourcePrd+'。');
+ out.push('','#### 2.2 建设目标');
+ out.push('完成 '+p.version+' 产品配置、算法试算、USSD 旅程与异常通知的一致交付，产出可执行的研发配置 JSON。');
+ out.push('','#### 2.3 成功指标');
+ out.push('| 验收项 | 通过标准 |','| --- | --- |','| 配置完整性 | 100% |','| 逻辑校验 | 通过 |','| 导出一致性 | PRD 与 JSON 来自同一配置快照 |','');
+ if((prd.systems.rows||[]).length){out.push('### 3. 整体架构设计','','分层 / 模块关系：USSD 套餐购买 → CSM 余额校验与失败 RTN → Mindigital 渠道层归属路由 → LMS 资格、Shortfall / Fallback 报价 → AIR 放款与 DA86 / DA667 / DA668 账户处理 → CSM 带扣费订购原套餐 → 通知、对账与关联核实。','','数据链路：'+prd.scope.dependency+'。','');
+ out.push(mdTable(prd.systems.rows,[{k:'system',l:'系统'},{k:'duty',l:'职责'},{k:'redline',l:'红线 / 禁止项'}]),'')}
+ out.push('### 4. 功能需求','','#### 4.1 用户旅程');
+ out.push('| 功能点 | 交互 / 页面说明 | 规则 / 逻辑 | 数据口径 |','| --- | --- | --- | --- |');
+ out.push('| 1 级节点入口 | 按 1 级节点 Tab 切换独立旅程树 | 每棵树包含 1～5 级节点 | treeId / entryCode |');
+ out.push('| 页面文案 | USSD 屏显标题与提示 | 节点展示文案与短码实时联动 | nodeId / label / code |');
+ out.push('| 选项路由 | 选项码与 USSD 键盘输入 | 任意级节点可路由至本树 1～5 级节点，含上级与跨级 | options[].nextNodeId |');
+ var all=allNodes();
+ out.push('','节点清单：');
+ out.push(mdTable(all,[{k:'treeId',l:'1 级节点'},{k:'nodeId',l:'节点 ID'},{k:'level',l:'层级',get:r=>'L'+r.level},{k:'code',l:'短码'},{k:'label',l:'展示文案'},{k:'options',l:'路由',get:r=>((r.options&&r.options.rows)||[]).map(o=>o.key+'→'+(o.nextNodeId||'未配置')).join('；')||'-'}]),'');
+ out.push('#### 4.2 产品属性');
+ var pp=c.productProfile;
+ out.push(mdTable([
+  {k:'opco',l:'OPCO',v:pp.opco},{k:'opcoCode',l:'OPCO Code',v:pp.opcoCode},{k:'name',l:'产品名称',v:pp.productName},{k:'code',l:'产品 Code',v:pp.productCode},
+  {k:'entry',l:'主入口',v:pp.entry},{k:'version',l:'版本',v:pp.version},{k:'environment',l:'环境',v:pp.environment},{k:'currency',l:'币种',v:pp.currency},
+  {k:'timezone',l:'时区',v:pp.timezone},{k:'owner',l:'产品负责人',v:pp.owner},{k:'approver',l:'确认方',v:pp.approver},{k:'status',l:'状态',v:pp.status},
+  {k:'amountSource',l:'金额来源',v:pp.amountSource},{k:'minAmount',l:'最小金额',v:pp.minAmount},{k:'maxAmount',l:'最大金额',v:pp.maxAmount},{k:'tenorDays',l:'借款期限',v:Number(pp.tenorDays)>0?pp.tenorDays+' 天':'无固定期限（建议当天划扣）'},
+  {k:'feeSource',l:'费用来源',v:pp.feeSource},{k:'serviceFeeText',l:'服务费口径',v:pp.serviceFeeText},{k:'repaymentOrder',l:'还款顺序',v:pp.repaymentOrder},{k:'sourcePrd',l:'关联 PRD',v:pp.sourcePrd}
+ ].map(r=>({字段:r.l,值:r.v})),[{k:'字段',l:'字段'},{k:'值',l:'值'}]),'');
+ out.push('#### 4.3 算法规则');
+ var ft=c.algorithms.feeTrial||{},cur=c.productProfile.currency||'',schemeRows=(ft.schemes&&ft.schemes.rows)||[],rows=[];
+ schemeRows.forEach(function(sc){((sc.plans&&sc.plans.rows)||[]).forEach(function(pl){rows.push(Object.assign({schemeId:sc.schemeId,schemeName:sc.name||sc.schemeId},pl))})});
+ out.push('金融方案要素：');
+ out.push(mdTable(schemeRows,[{k:'schemeId',l:'金融方案 ID'},{k:'name',l:'金融方案名称'},{k:'purpose',l:'用途'},{k:'disbursementTarget',l:'放款到'},{k:'amountMin',l:'最小金额'},{k:'amountMax',l:'最大金额'},{k:'withdrawalRule',l:'提用规则'},{k:'feeBasis',l:'计费基数'},{k:'concurrency',l:'并发规则'},{k:'ruleRef',l:'规则编号'}]),'');
+ out.push('期限 / 费率方案：');
+ var rndLabel={round_up:'向上取整',round_down:'向下取整',round_nearest:'四舍五入'},intLabel={none:'不计息',single:'单利',flat:'固定利率',daily:'按日计息',reducing_balance:'递减余额',tiered_by_days:'按天数阶梯',tiered_by_amount:'按金额阶梯'},penLabel={none:'0%（可配置）',one_time:'一次性',daily:'按天',tiered:'按天阶梯'};
+ out.push(mdTable(rows,[{k:'schemeId',l:'金融方案 ID'},{k:'schemeName',l:'金融方案'},{k:'planId',l:'期限方案 ID'},{k:'name',l:'期限方案名称'},{k:'tenorDays',l:'借款期限',get:r=>Number(r.tenorDays)>0?r.tenorDays+' 天':'无固定期限（当天划扣）'},{k:'gracePeriodDays',l:'宽限期',get:r=>Number(r.tenorDays)>0?(Number(r.gracePeriodDays)||0)+' 天':'不适用'},{k:'serviceFeeRate',l:'服务费率',get:r=>(r.serviceFeeMode==='one_time'?(Number(r.serviceFeeRate)||0)+'（一次性固定额）':(Number(r.serviceFeeRate)||0)+'%（按实际借款本金）')},{k:'interestMode',l:'计息方式',get:r=>intLabel[r.interestMode||'none']||r.interestMode||'—'},{k:'interestRate',l:'利率（%）'},{k:'penaltyMode',l:'罚息方式',get:r=>penLabel[r.penaltyMode||'none']||r.penaltyMode||'—'},{k:'penaltyBasis',l:'罚息基准',get:r=>r.penaltyBasis==='total_due'?'应还总额':'剩余未还本金'},{k:'rounding',l:'舍入口径',get:r=>rndLabel[r.rounding]||r.rounding||'—'}]),'');
+ out.push('逾期阶梯：');
+ rows.forEach(pl=>{var tr=(pl.penaltyTiers&&pl.penaltyTiers.rows)||[];out.push('- '+(pl.schemeName||'')+' / '+pl.name+'：'+(tr.length?tr.map(t=>(t.label||(t.startDay+'–'+t.endDay))+' @'+t.rate+'%/天').join('；'):'罚息 0%（可配置）'))});
+ out.push('');
+ out.push(mdTable(c.algorithms.rows,[{k:'id',l:'算法 ID'},{k:'name',l:'算法名称'},{k:'type',l:'类型'},{k:'condition',l:'生效条件'},{k:'priority',l:'优先级'},{k:'active',l:'状态',get:r=>r.active?'生效':'未生效'},{k:'expression',l:'可执行公式',get:r=>(r.formulaSpec||{}).expression||''},{k:'result',l:'结果 / 单位 / 精度',get:r=>{var s=r.formulaSpec||{};return [s.resultLabel,s.unit,s.rounding].filter(Boolean).join(' / ')}}]),'');
+ var varRows=[];c.algorithms.rows.forEach(a=>((a.formulaSpec&&a.formulaSpec.variables&&a.formulaSpec.variables.rows)||[]).forEach(v=>varRows.push({alg:a.id,key:v.key,label:v.label,def:v.default,unit:v.unit})));
+ if(varRows.length)out.push('变量口径：',mdTable(varRows,[{k:'alg',l:'算法 ID'},{k:'key',l:'变量名'},{k:'label',l:'说明'},{k:'def',l:'默认值'},{k:'unit',l:'单位'}]),'');
+ out.push('#### 4.4 通知文案');
+ out.push(mdTable(c.notifications.rows,[{k:'id',l:'ID'},{k:'event',l:'事件'},{k:'channel',l:'渠道'},{k:'lang',l:'语言'},{k:'msgKey',l:'文案 Key'},{k:'text',l:'文案模板'},{k:'variables',l:'变量'},{k:'enabled',l:'状态',get:r=>r.enabled?'启用':'停用'}]),'');
+ out.push('#### 4.5 异常场景','异常触发、兜底与补偿策略见第 6 章。','');
+ out.push('### 5. 非功能需求','| 类别 | 要求 | 验收方式 |','| --- | --- | --- |');
+ out.push('| 资金安全 | 幂等受理：同一确认或请求重发不产生第二笔贷款；结果未知先核实，不重新创建贷款 | 异常场景联调与回放 |');
+ out.push('| 数据一致 | 贷款结果与套餐结果分别保留，通过统一交易 ID 关联；Shortfall 记 is_bundle_completion = 1，Fallback 记 loan_method = Fallback | 对账核对 |');
+ out.push('| 通知 | 通知失败不改变贷款与套餐真实业务结果，不因此重新放款、扣款或订购 | 通知重试与结果审查 |');
+ out.push('| 环境隔离 | TEST / UAT / PROD 配置隔离，上线前冻结运行态配置 | 发布检查 |','');
+ out.push('### 6. 异常场景与兜底处理');
+ out.push(mdTable(c.exceptions.rows,[{k:'code',l:'异常码'},{k:'scene',l:'场景'},{k:'detect',l:'识别条件'},{k:'action',l:'兜底 / 系统动作'},{k:'notifyKey',l:'关联文案 Key'},{k:'related',l:'关联节点'},{k:'retry',l:'重试策略'},{k:'level',l:'级别'}]),'');
+ out.push('### 7. 验收标准','| 验收项 | 通过标准 |','| --- | --- |');
+ out.push('| 产品属性 | OPCO、产品名称、入口、币种、版本、负责人完整 |');
+ out.push('| 用户旅程 | 1～5 级节点与路由目标均存在，USSD 可点击到达 |');
+ out.push('| 算法试算 | 全部生效算法公式可试算且结果与口径一致 |');
+ out.push('| 通知文案 | 文案 Key 与异常 / 旅程关联一致 |');
+ out.push('| 异常兜底 | 阻断、补偿与禁止重试策略已配置 |');
+ out.push('| 导出一致 | PRD 与研发 JSON 来自同一配置快照 |','');
+ out.push('### 8. 附录','','#### 8.1 引用文档');
+ out.push(mdTable(prd.documents.rows,[{k:'id',l:'索引'},{k:'name',l:'文档名称'},{k:'version',l:'版本'},{k:'scope',l:'覆盖范围'}]),'');
+ out.push('#### 8.2 特殊规则原文');
+ (prd.specialRules.rows||[]).forEach(r=>out.push('- 【'+r.priority+'】'+r.title+'：'+r.text));
+ out.push('','#### 8.3 字段映射','| 模块 | 研发配置字段 |','| --- | --- |');
+ out.push('| 用户旅程 | devConfig.A_userJourney |','| 产品属性 | devConfig.B_productProfile |','| 算法规则 | devConfig.C_algorithmRules |','| 通知文案 | devConfig.D_notificationTemplates |','| 异常场景 | devConfig.E_exceptionScenarios |','| PRD 承载 | prdPackage |','');
+ return out.join('\n');
+}
+function buildDevJson(){
+ var c=cfg(),p=c.productProfile,en=Object.keys(c.moduleEnabled).filter(k=>c.moduleEnabled[k]!==false);
+ var exportTrees=clone(trees()),exportNodes=allNodes();
+ exportTrees.forEach(function(t){nodes(t).forEach(function(n){delete n.nextNodeId})});
+ exportNodes.forEach(function(n){delete n.nextNodeId});
+ return {
+  schemaVersion:'launch-studio/v3.0',generatedAt:new Date().toISOString(),fingerprint:c.governance.fingerprint||fingerprint(),
+  devConfig:{
+   moduleEnabled:c.moduleEnabled,enabledModules:en,
+   subtractedModules:['A','B','C','D','E'].filter(k=>en.indexOf(k)<0),
+   A_userJourney:en.indexOf('A')>=0?{entry:p.entry,version:p.version,environment:p.environment,channels:c.journey.channels.rows,trees:exportTrees,nodes:exportNodes}:null,
+   B_productProfile:{opco:p.opco,opcoCode:p.opcoCode,name:p.productName,code:p.productCode,entry:p.entry,version:p.version,environment:p.environment,currency:p.currency,timezone:p.timezone,owner:p.owner,approver:p.approver,effectiveDate:p.effectiveDate,status:p.status,sourcePrd:p.sourcePrd,catalog:{amountSource:p.amountSource,minAmount:p.minAmount,maxAmount:p.maxAmount,tenorDays:p.tenorDays,feeSource:p.feeSource,serviceFeeText:p.serviceFeeText,repaymentOrder:p.repaymentOrder}},
+   C_algorithmRules:{algorithms:c.algorithms.rows,feeTrial:c.algorithms.feeTrial},
+   D_notificationTemplates:en.indexOf('D')>=0?c.notifications.rows:null,
+   E_exceptionScenarios:en.indexOf('E')>=0?c.exceptions.rows:null
+  },
+  prdPackage:{documents:c.prd.documents.rows,scope:c.prd.scope,systemResponsibilities:c.prd.systems.rows,versionHistory:c.prd.versions.rows,specialRules:c.prd.specialRules.rows},
+  releaseGate:{testPassed:c.governance.testPassed,envIsolation:c.governance.envIsolation,freezeOnRun:c.governance.freezeOnRun}
+ };
+}
+function buildSnapshotHtml(){
+ var c=clone(cfg()),p=c.productProfile;
+ var state={config:c,snapshot:true,treeId:S.previewTreeId,nodeId:S.previewNodeId,previewTreeId:S.previewTreeId,previewNodeId:S.previewNodeId,history:clone(S.history||[]),pendingInput:S.pendingInput||'',schemeId:S.schemeId,planId:S.planId,quoteInputs:clone(S.quoteInputs||{}),detailTab:S.detailTab||'notifications'};
+ var safe=o=>JSON.stringify(o).replace(/</g,'\\u003c').replace(/\u2028/g,'\\u2028').replace(/\u2029/g,'\\u2029');
+ var fn=f=>f.toString();
+ var runtime=[
+  '(function(){','"use strict";',
+  'const S='+safe(state)+';',
+  'function cfg(){return S.config}',
+  'const ROUND_MODES='+safe(ROUND_MODES)+';',
+  'const esc='+fn(esc)+';',
+  'const clone='+fn(clone)+';',
+  'const $='+fn($)+';',
+  'const nodes='+fn(nodes)+';',
+  'const trees='+fn(trees)+';',
+  'const findNode='+fn(findNode)+';',
+  'const rootNode='+fn(rootNode)+';',
+  'const activeTree='+fn(activeTree)+';',
+  'const previewTree='+fn(previewTree)+';',
+  'const previewNode='+fn(previewNode)+';',
+  'const nextOptionKey='+fn(nextOptionKey)+';',
+  'const previewOptions='+fn(previewOptions)+';',
+  'const roundTo='+fn(roundTo)+';',
+  'const complianceRound='+fn(complianceRound)+';',
+  'const withCap='+fn(withCap)+';',
+  'const money='+fn(money)+';',
+  'const schemes='+fn(schemes)+';',
+  'const selectedScheme='+fn(selectedScheme)+';',
+  'const schemeDetailsHtml='+fn(schemeDetailsHtml)+';',
+  'const updateSchemeRangeDom='+fn(updateSchemeRangeDom)+';',
+  'const plans='+fn(plans)+';',
+  'const selectScheme='+fn(selectScheme)+';',
+  'const selectedPlan='+fn(selectedPlan)+';',
+  'const quoteValues='+fn(quoteValues)+';',
+  'const computeInterestCalc='+fn(computeInterestCalc)+';',
+  'const computePlanQuote='+fn(computePlanQuote)+';',
+  'const quoteResultHtml='+fn(quoteResultHtml)+';',
+  'const deviceHtml='+fn(deviceHtml)+';',
+  'const detailPanelHtml='+fn(detailPanelHtml)+';',
+  'const infoCardHtml='+fn(infoCardHtml)+';',
+  'const trialCardHtml='+fn(trialCardHtml)+';',
+  'const resolveOption='+fn(resolveOption)+';',
+  'const devKey='+fn(devKey)+';',
+  'function render(){var t=previewTree(),sc=\'<div class="scenario-tabs">\'+trees().map(function(x){return \'<button type="button" class="scenario-btn \'+(x.treeId===t.treeId?\'is-active\':\'\')+\'" data-tree="\'+esc(x.treeId)+\'">\'+esc((x.title||x.treeId).slice(0,24))+\'</button>\'}).join(\'\')+\'</div>\';document.getElementById("snapshot-root").innerHTML=\'<div class="device-col">\'+sc+deviceHtml()+\'</div><div class="snapshot-col">\'+infoCardHtml()+trialCardHtml()+\'</div>\'}',
+  'document.addEventListener("click",function(e){var t=e.target.closest("button");if(!t)return;if(t.dataset.detailTab){S.detailTab=t.dataset.detailTab;render();return}if(t.dataset.devOpt){resolveOption(t.dataset.devOpt);return}if(t.dataset.devKey){devKey(t.dataset.devKey);return}if(t.dataset.tree){S.previewTreeId=t.dataset.tree;S.treeId=t.dataset.tree;var r=rootNode(previewTree());S.previewNodeId=r?r.nodeId:"";S.nodeId=S.previewNodeId;S.history=[];S.pendingInput="";render();return}if(t.dataset.scheme){selectScheme(t.dataset.scheme);render();return}if(t.dataset.plan){S.planId=t.dataset.plan;S.quoteInputs={};render();return}if(t.dataset.trialReset){S.quoteInputs={};render();return}});',
+  'document.addEventListener("input",function(e){var el=e.target;if(!el.dataset||!el.dataset.quoteKey||el.dataset.quoteKey==="__plan")return;S.quoteInputs[el.dataset.quoteKey]=el.value;if(el.dataset.quoteKey==="amount"&&S.quoteInputs.remainingPrincipal==null){var rp=document.querySelector("[data-quote-key=remainingPrincipal]");if(rp)rp.value=el.value}var card=document.querySelector(".trial-card");if(!card)return;var p=selectedPlan(),v=quoteValues(),tmp=document.createElement("div");tmp.innerHTML=quoteResultHtml(computePlanQuote(v.amount,p,v.overdueDays,v.days,v.remainingPrincipal));var old=card.querySelector(".quote-results");if(old)old.replaceWith(tmp.querySelector(".quote-results"));var det=card.querySelector(".quote-detail");if(det)det.remove();var nd=tmp.querySelector(".quote-detail");if(nd)card.appendChild(nd);updateSchemeRangeDom(card,selectedScheme(),v.amount)});',
+  'document.addEventListener("change",function(e){var el=e.target;if(!el.dataset||el.dataset.quoteKey!=="__plan")return;S.planId=el.value;S.quoteInputs={};render()});',
+  'render();','})();'
+ ].join('\n');
+ var snapshotCss=[
+  'body.snapshot-page{min-height:100vh;background:var(--canvas)}',
+  '.snapshot-shell{max-width:1200px;margin:0 auto;padding:32px 28px 48px}',
+  '.snapshot-head{display:flex;align-items:center;gap:12px;margin-bottom:18px;padding:0 2px}',
+  '.snapshot-head h1{margin:0;font-size:24px;font-weight:650;letter-spacing:-.03em;color:var(--ink)}',
+  '.snapshot-head .sub{margin-top:4px;color:var(--muted);font-size:12px}',
+  '.snapshot-panel{height:auto;min-height:0;overflow:visible}',
+  '.snapshot-panel .right-grid{flex:none;padding:20px;overflow:visible}',
+  '@media(max-width:1150px){.snapshot-panel .right-grid{grid-template-columns:1fr}}',
+  '@media(max-width:680px){.snapshot-shell{padding:18px 14px 28px}.snapshot-head h1{font-size:20px}.snapshot-panel .right-grid{padding:14px}}'
+ ].join('\n');
+ var mainCss=document.querySelector('style').textContent;
+ var title=esc([p.opcoCode||p.opco||'OPCO',p.productName||'产品'].filter(Boolean).join(' · '));
+ var sub=esc([p.opco,p.productCode,p.version].filter(Boolean).join(' · '));
+ return '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+title+' · 上线交付_配置平台</title><style>'+mainCss+'\n'+snapshotCss+'</style></head><body class="snapshot-page"><div class="snapshot-shell"><header class="snapshot-head"><div><h1>'+title+'</h1><div class="sub">'+sub+'</div></div></header><main class="panel right-panel snapshot-panel"><div class="right-grid" id="snapshot-root"></div></main></div><script>'+runtime+'<\/script></body></html>';
+}
+function download(name,text,mime){var blob=new Blob([text],{type:mime}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+function baseName(){return (cfg().productProfile.opcoCode||'OPCO')+'_'+(cfg().productProfile.productCode||'PRODUCT')}
+
+/* ============ events ============ */
+document.addEventListener('click',e=>{
+ var t=e.target.closest('button,label,input[type=checkbox]');if(!t)return;
+ if(t.dataset.previewToggle){S.previewLevel=((Number(S.previewLevel)||0)+1)%3;syncPreviewCollapse();return}
+  if(t.dataset.defaultPlan){var ps=plans();ps.forEach(x=>x.isDefault=x.planId===t.dataset.defaultPlan);S.planId=t.dataset.defaultPlan;afterEdit();return}
+
+ if(t.dataset.left){S.left=t.dataset.left;render();return}
+ if(t.dataset.sub){S.productSub=t.dataset.sub;render();return}
+ if(t.id==='btn-sample'){$('prompt-input').value=SAMPLES[S.left]||'';$('prompt-input').focus();return}
+ if(t.id==='btn-prompt-run'){runPrompt($('prompt-input').value);return}
+ if(t.id==='btn-intake-url'){intakeWiki($('intake-url').value);return}
+ if(t.id==='btn-intake-file'){$('file-brd').click();return}
+ if(t.dataset.reset){S.config=clone(DEFAULT_CONFIG);S.treeId='T_SF_01';S.nodeId='T_SF_01';S.previewTreeId='T_SF_01';S.previewNodeId='T_SF_01';S.algId='ALG-01';S.trialInputs={};S.schemeId='SCH-SHORTFALL';S.planId='PLAN-SF-ONTIME';S.quoteInputs={};S.history=[];S.pendingInput='';afterEdit();toast('已恢复示例');return}
+ if(t.id==='btn-export-html'){download(baseName()+'_上线原型_'+cfg().productProfile.version+'.html',buildSnapshotHtml(),'text/html;charset=utf-8');toast('已导出原型');return}
+ if(t.id==='btn-export-prd'){download(baseName()+'_PRD_'+cfg().productProfile.version+'.md',buildPrd(),'text/markdown;charset=utf-8');toast('已导出 PRD');return}
+ if(t.id==='btn-export-json'){download(baseName()+'_launch_config.json',JSON.stringify(buildDevJson(),null,2),'application/json;charset=utf-8');toast('已导出 JSON');return}
+ if(t.dataset.tree){S.treeId=t.dataset.tree;S.previewTreeId=t.dataset.tree;S.nodeId=(rootNode(activeTree())||{}).nodeId||'';S.previewNodeId=S.nodeId;S.history=[];S.pendingInput='';render();return}
+ if(t.dataset.addTree){var trs=trees(),i=1,id;do{id='T_NEW_'+String(i).padStart(2,'0');i++}while(trs.some(x=>x.treeId===id));
+  trs.push({treeId:id,title:'新 1 级节点 '+id.slice(-2),entryCode:cfg().productProfile.entry||'',enabled:true,nodes:{rows:[{nodeId:id,level:1,parentId:'',code:cfg().productProfile.entry||'',type:'主菜单',label:'新 1 级节点 '+id.slice(-2),nextNodeId:'',enabled:true,options:{rows:[]}}]}});
+  setPath(cfg(),'journey.trees.rows',trs);S.treeId=id;S.nodeId=id;S.previewTreeId=id;S.previewNodeId=id;S.history=[];afterEdit();return}
+ if(t.dataset.jump){var jtr=activeTree();S.treeId=jtr.treeId;S.nodeId=t.dataset.jump;S.previewTreeId=jtr.treeId;S.previewNodeId=t.dataset.jump;S.history=[];S.pendingInput='';render();var jrow=document.querySelector('.node-row[data-node="'+t.dataset.jump+'"]');if(jrow&&jrow.scrollIntoView)jrow.scrollIntoView({block:'nearest'});return}
+ if(t.dataset.node){var tr=activeTree();S.treeId=tr.treeId;S.nodeId=t.dataset.node;S.previewTreeId=tr.treeId;S.previewNodeId=t.dataset.node;S.history=[];S.pendingInput='';render();return}
+ if(t.dataset.addChild){var cur=currentNode();if(Number(cur.level||1)>=5){toast('最多支持 1～5 级节点');return}
+  var tr=activeTree(),n=createChildNode(tr,cur,'新增页面文案');
+  S.treeId=tr.treeId;S.nodeId=n.nodeId;S.previewTreeId=tr.treeId;S.previewNodeId=n.nodeId;S.history=[];S.pendingInput='';afterEdit();return}
+ if(t.dataset.delNode){var cur=currentNode(),trs=trees(),tr=activeTree(),ti=trs.findIndex(x=>x.treeId===tr.treeId),rows=nodes(tr),kill={},stack=[cur.nodeId];
+  while(stack.length){var cid=stack.pop();kill[cid]=1;rows.forEach(r=>{if(r.parentId===cid&&!kill[r.nodeId])stack.push(r.nodeId)})}
+  var remain=rows.filter(r=>!kill[r.nodeId]);
+  remain.forEach(r=>{if(r.nextNodeId&&kill[r.nextNodeId])r.nextNodeId='';if(r.options&&r.options.rows)r.options.rows=r.options.rows.filter(o=>!kill[o.nextNodeId])});
+  if(Number(cur.level||1)===1){
+  trs.splice(ti,1);setPath(cfg(),'journey.trees.rows',trs);
+  var next=trs[Math.min(ti,trs.length-1)],nextRoot=next?rootNode(next):null;
+  S.treeId=next?next.treeId:'';S.nodeId=nextRoot?nextRoot.nodeId:'';S.previewTreeId=S.treeId;S.previewNodeId=S.nodeId;
+  S.history=[];S.pendingInput='';afterEdit();toast('已删除 1 级节点');return}
+  tr.nodes.rows=remain;S.nodeId=cur.parentId||(remain[0]||{}).nodeId||'';S.previewNodeId=S.nodeId;S.history=[];afterEdit();return}
+ if(t.dataset.addRoute){var cur=currentNode(),tr=activeTree();
+  if(Number(cur.level||1)<5){
+   var n=createChildNode(tr,cur,'新增页面文案');S.treeId=tr.treeId;S.previewTreeId=tr.treeId;S.previewNodeId=cur.nodeId;S.history=[];S.pendingInput='';afterEdit();
+   var row=document.querySelector('.node-row[data-node="'+n.nodeId+'"]');if(row&&row.scrollIntoView)row.scrollIntoView({block:'nearest'});
+   return;
+  }
+  var ti=trees().findIndex(x=>x.treeId===tr.treeId),ni=nodes(tr).findIndex(n=>n.nodeId===cur.nodeId),opts=clone((cur.options&&cur.options.rows)||[]),target=routeTargets(tr,cur.nodeId)[0];
+  opts.push({key:nextOptionKey(opts),label:'新增跳转路由',nextNodeId:target?target.id:'',enabled:true});
+  setPath(cfg(),'journey.trees.rows.'+ti+'.nodes.rows.'+ni+'.options.rows',opts);S.previewTreeId=tr.treeId;S.previewNodeId=cur.nodeId;afterEdit();return}
+ if(t.dataset.delRoute){var routePath=t.dataset.delRoute,rows=(getPath(cfg(),routePath)||[]).slice(),ri=Number(t.dataset.row),removed=rows[ri];
+  var rm=/^journey\.trees\.rows\.(\d+)\.nodes\.rows\.(\d+)\.options\.rows$/.exec(routePath);
+  rows.splice(ri,1);setPath(cfg(),routePath,rows);
+  if(rm){var tr=trees()[Number(rm[1])],parent=nodes(tr)[Number(rm[2])];if(parent&&removed&&removed.nextNodeId)cleanupDetachedChild(tr,parent.nodeId,removed.nextNodeId)}
+  afterEdit();return}
+ if(t.dataset.addRow){var rows=(getPath(cfg(),t.dataset.addRow)||[]).slice(),sample={'notifications.rows':{id:'MSG-NEW',event:'新事件',channel:'SMS',lang:'EN/FR',msgKey:'NEW_EVENT',text:'',variables:'',enabled:true},'exceptions.rows':{code:'E-NEW',scene:'新异常',detect:'',action:'',notifyKey:'',related:'',retry:'',level:'阻断'},'prd.specialRules.rows':{id:'S-NEW',title:'新规则',part:'PRD',text:'',priority:'高'}}[t.dataset.addRow]||{};
+  rows.push(clone(sample));setPath(cfg(),t.dataset.addRow,rows);afterEdit();return}
+ if(t.dataset.delRow){var rows=(getPath(cfg(),t.dataset.delRow)||[]).slice();rows.splice(Number(t.dataset.row),1);setPath(cfg(),t.dataset.delRow,rows);afterEdit();return}
+ if(t.dataset.addAlg){var rows=cfg().algorithms.rows,i=1,id;do{id='ALG-NEW-'+String(i).padStart(2,'0');i++}while(rows.some(x=>x.id===id));
+  rows.push({id:id,name:'新算法',type:'费用',condition:'',params:'',priority:String(rows.length+1),active:false,source:'',naturalLanguage:'',formulaSpec:clone(ALG_TEMPLATES['费用'])});
+  S.algId=id;S.trialInputs={};afterEdit();return}
+ if(t.dataset.delAlg){var rows=cfg().algorithms.rows;if(rows.length>1){rows=rows.filter(x=>x.id!==t.dataset.delAlg);setPath(cfg(),'algorithms.rows',rows);if(S.algId===t.dataset.delAlg){S.algId=rows[0].id;S.trialInputs={}}afterEdit()}return}
+ if(t.dataset.alg){S.algId=t.dataset.alg;S.trialInputs={};render();return}
+ if(t.dataset.tpl){var a=selectedAlgo(),idx=cfg().algorithms.rows.findIndex(x=>x.id===a.id),sp=clone(ALG_TEMPLATES[t.dataset.tpl]);
+  sp.__tpl=t.dataset.tpl;setPath(cfg(),'algorithms.rows.'+idx+'.formulaSpec',sp);setPath(cfg(),'algorithms.rows.'+idx+'.type',t.dataset.tpl);
+  setPath(cfg(),'algorithms.rows.'+idx+'.naturalLanguage',sp.naturalLanguage);S.trialInputs[a.id]={};afterEdit();return}
+ if(t.dataset.generate){var a=selectedAlgo(),idx=cfg().algorithms.rows.findIndex(x=>x.id===a.id),desc=getPath(cfg(),'algorithms.rows.'+idx+'.naturalLanguage');
+  if(!desc||!String(desc).trim()){toast('请先输入业务口径描述');return}
+  var sp=aiGenerateFormula(desc,a.type);setPath(cfg(),'algorithms.rows.'+idx+'.formulaSpec',sp);setPath(cfg(),'algorithms.rows.'+idx+'.params',sp.resultLabel+'：'+sp.expression);S.trialInputs[a.id]={};afterEdit();toast('已生成结构化公式');return}
+ if(t.dataset.addVar){var a=selectedAlgo(),idx=cfg().algorithms.rows.findIndex(x=>x.id===a.id),vars=clone((a.formulaSpec&&a.formulaSpec.variables&&a.formulaSpec.variables.rows)||[]),i=1,key;
+  do{key='var'+i;i++}while(vars.some(v=>v.key===key));vars.push({key:key,label:'新变量',default:'0',unit:''});
+  setPath(cfg(),'algorithms.rows.'+idx+'.formulaSpec.variables.rows',vars);afterEdit();return}
+ if(t.id==='btn-reset'){S.config=clone(DEFAULT_CONFIG);S.treeId='T_SF_01';S.nodeId='T_SF_01';S.previewTreeId='T_SF_01';S.previewNodeId='T_SF_01';S.algId='ALG-01';S.trialInputs={};S.schemeId='SCH-SHORTFALL';S.planId='PLAN-SF-ONTIME';S.quoteInputs={};S.history=[];S.pendingInput='';afterEdit();toast('已恢复示例');return}
+ if(t.dataset.ruleSub){S.ruleSub=t.dataset.ruleSub;render();return}
+ if(t.dataset.scheme){selectScheme(t.dataset.scheme);render();return}
+ if(t.dataset.defaultScheme){var srows=schemes(),sid=t.dataset.defaultScheme;srows.forEach(function(x){x.isDefault=x.schemeId===sid});cfg().algorithms.feeTrial.selectedSchemeId=sid;selectScheme(sid);afterEdit();return}
+ if(t.dataset.addScheme){var srows=schemes(),si=1,sid;do{sid='SCH-NEW-'+String(si).padStart(2,'0');si++}while(srows.some(function(x){return x.schemeId===sid}));var ns={schemeId:sid,name:'新金融方案 '+sid.slice(-2),isDefault:false,enabled:true,purpose:'',disbursementTarget:'',amountMin:'',amountMax:'',withdrawalRule:'',feeBasis:'实际放款本金',concurrency:'',ruleRef:'',plans:{rows:[{planId:sid+'-PLAN-01',name:'新期限方案',isDefault:true,tenorDays:0,gracePeriodDays:0,serviceFeeMode:'percentage_of_principal',serviceFeeRate:0,rounding:'round_down',interestMode:'none',interestRate:0,interestBasis:'principal',interestTiers:{rows:[]},amountTiers:{rows:[]},penaltyMode:'none',penaltyBasis:'remaining_principal',oneTimePenaltyRate:0,dailyPenaltyRate:0,penaltyTiers:{rows:[]},principalRatio:100,feeRatio:100,autoDebitCycleDays:1}]}};srows.push(ns);cfg().algorithms.feeTrial.schemes.rows=srows;selectScheme(sid);afterEdit();return}
+ if(t.dataset.copyScheme){var srows=schemes(),src=srows.find(function(x){return x.schemeId===t.dataset.copyScheme})||selectedScheme(),si=1,sid;do{sid='SCH-COPY-'+String(si).padStart(2,'0');si++}while(srows.some(function(x){return x.schemeId===sid}));var cp=clone(src);cp.schemeId=sid;cp.name=(src.name||'金融方案')+' 副本';cp.isDefault=false;((cp.plans&&cp.plans.rows)||[]).forEach(function(p,i){p.planId=sid+'-PLAN-'+String(i+1).padStart(2,'0');p.isDefault=i===0});srows.push(cp);cfg().algorithms.feeTrial.schemes.rows=srows;selectScheme(sid);afterEdit();return}
+ if(t.dataset.delScheme){var srows=schemes(),id=t.dataset.delScheme;if(srows.length>1){var activeDeleted=S.schemeId===id;srows=srows.filter(function(x){return x.schemeId!==id});cfg().algorithms.feeTrial.schemes.rows=srows;if(activeDeleted){var next=srows.find(function(x){return x.isDefault})||srows[0];selectScheme(next.schemeId)}afterEdit()}return}
+ if(t.dataset.plan){S.planId=t.dataset.plan;S.quoteInputs={};render();return}
+ if(t.dataset.defaultPlan){var ps=plans();ps.forEach(x=>x.isDefault=x.planId===t.dataset.defaultPlan);S.planId=t.dataset.defaultPlan;afterEdit();return}
+ if(t.dataset.addPlan){var sc=selectedScheme(),ps=sc.plans.rows,i=1,id;do{id='PLAN-NEW-'+String(i).padStart(2,'0');i++}while(ps.some(function(x){return x.planId===id}));var np=clone(selectedPlan());np.planId=id;np.name='新期限方案 '+id.slice(-2);np.isDefault=false;ps.push(np);S.planId=id;afterEdit();return}
+ if(t.dataset.copyPlan){var sc=selectedScheme(),ps=sc.plans.rows,src=ps.find(function(x){return x.planId===t.dataset.copyPlan})||selectedPlan(),i=1,id;do{id='PLAN-COPY-'+String(i).padStart(2,'0');i++}while(ps.some(function(x){return x.planId===id}));var cpPlan=clone(src);cpPlan.planId=id;cpPlan.name=(src.name||'期限方案')+' 副本';cpPlan.isDefault=false;ps.push(cpPlan);S.planId=id;afterEdit();return}
+ if(t.dataset.delPlan){var sc=selectedScheme(),ps=sc.plans.rows;if(ps.length>1){sc.plans.rows=ps.filter(function(x){return x.planId!==t.dataset.delPlan});if(S.planId===t.dataset.delPlan)S.planId=(sc.plans.rows.find(function(x){return x.isDefault})||sc.plans.rows[0]).planId;afterEdit()}return}
+ if(t.dataset.addTier){var parts=t.dataset.addTier.split('|'),path=parts[0],rows=(getPath(cfg(),path)||[]).slice();rows.push(parts[1]==='amount'?{label:'新金额档',startAmount:0,endAmount:'',rate:0,cap:''}:{label:'新天数档',startDay:1,endDay:'',rate:0,cap:''});setPath(cfg(),path,rows);afterEdit();return}
+ if(t.dataset.trialReset){var a=selectedAlgo();S.trialInputs[a.id]={};S.quoteInputs={};render();return}
+ if(t.dataset.goto){S.left=t.dataset.goto;if(t.dataset.goto==='product')S.productSub='basic';render();return}
+ if(t.dataset.detailTab){S.detailTab=t.dataset.detailTab;renderPreview();return}
+ if(t.dataset.devOpt){resolveOption(t.dataset.devOpt);return}
+ if(t.dataset.devKey){devKey(t.dataset.devKey);return}
+});
+document.addEventListener('input',e=>{handleField(e.target,false)});
+document.addEventListener('change',e=>{handleField(e.target,true)});
+function handleField(el,isChange){
+ var path=el.dataset.path||el.dataset.routePath||'',table=el.dataset.table;
+ if(path){
+  var oldVal=getPath(cfg(),path),v=el.type==='checkbox'?el.checked:el.value;
+  if(path.endsWith('.nodeId')&&isChange&&v&&v!==oldVal){var m=/^journey\.trees\.rows\.(\d+)\.nodes\.rows\.(\d+)\.nodeId$/.exec(path);if(m)renameNodeId(Number(m[1]),Number(m[2]),oldVal,v);afterEdit();return}
+  if((el.type==='number'||el.dataset.col==='rate'||el.dataset.col==='startDay'||el.dataset.col==='endDay'||el.dataset.col==='startAmount'||el.dataset.col==='endAmount')&&v!==''&&!isNaN(Number(v)))v=Number(v);
+  setPath(cfg(),path,v);
+  var rt=/^journey\.trees\.rows\.(\d+)\.nodes\.rows\.(\d+)\.options\.rows\.(\d+)\.nextNodeId$/.exec(path);
+  if(rt&&isChange&&String(oldVal||'')!==String(v||'')){
+   var rtr=trees()[Number(rt[1])],rparent=nodes(rtr)[Number(rt[2])];
+   if(rparent)cleanupDetachedChild(rtr,rparent.nodeId,oldVal||'');
+  }
+  var rm=/^journey\.trees\.rows\.(\d+)\.nodes\.rows\.(\d+)\.(label|code)$/.exec(path);
+  if(rm){var tr=trees()[Number(rm[1])],n=nodes(tr)[Number(rm[2])];if(n&&Number(n.level||1)===1)syncRoot(tr)}
+  var am=/^algorithms\.rows\.(\d+)\.id$/.exec(path);if(am&&isChange&&v)S.algId=v;
+  if(path.indexOf('productProfile.')===0){
+   var pp=cfg().productProfile;
+   if(path==='productProfile.opcoCode'){
+    var uc=String(v||'').trim().toUpperCase();
+    pp.opcoCode=uc;setPath(cfg(),'productProfile.opcoCode',uc);
+    if(isChange)el.value=uc;
+    var canon=canonicalOpcoByCode(uc);
+    if(canon){pp.opco=canon;var opcoEl=document.querySelector('[data-path="productProfile.opco"]');if(opcoEl&&opcoEl!==el)opcoEl.value=canon}
+    v=uc;
+   }else if(path==='productProfile.opco'){
+    var cleaned=cleanFieldText(v);
+    pp.opco=cleaned;setPath(cfg(),'productProfile.opco',cleaned);
+    if(isChange)el.value=cleaned;
+    var cn=canonicalCodeByName(cleaned);
+    if(cn){pp.opcoCode=cn;var codeEl=document.querySelector('[data-path="productProfile.opcoCode"]');if(codeEl&&codeEl!==el)codeEl.value=cn}
+    v=cleaned;
+   }
+   syncProductHeader();
+  }
+  if(isChange&&(el.type==='checkbox'||el.tagName==='SELECT'))afterEdit();else if(isChange)save();else afterLiveEdit(path);
+  return;
+ }
+ if(table){
+  var rows=getPath(cfg(),table)||[],r=rows[Number(el.dataset.row)];if(r){var tv=el.type==='checkbox'?el.checked:(el.type==='number'||el.dataset.col==='rate'||el.dataset.col==='startDay'||el.dataset.col==='endDay'||el.dataset.col==='startAmount'||el.dataset.col==='endAmount')&&el.value!==''&&!isNaN(Number(el.value))?Number(el.value):el.value;
+   r[el.dataset.col]=tv;if(isChange&&(el.type==='checkbox'||el.tagName==='SELECT'))afterEdit();else if(isChange)save();else afterLiveEdit(table)}
+  return;
+ }
+ if(el.dataset.trialKey){var a=selectedAlgo();S.trialInputs[a.id]=S.trialInputs[a.id]||{};S.trialInputs[a.id][el.dataset.trialKey]=el.value;
+  var card=document.querySelector('.trial-card');if(card){var tmp=document.createElement('div');tmp.innerHTML=trialHtml(a);var old=card.querySelector('.trial-result');if(old)old.replaceWith(tmp.firstElementChild)}
+  save();return;
+ }
+ if(el.dataset.quoteKey){
+  var k=el.dataset.quoteKey;
+  if(k==='__plan'){S.planId=el.value;S.quoteInputs={};render();return}
+  S.quoteInputs[k]=el.value;save();
+  if(k==='amount'&&S.quoteInputs.remainingPrincipal==null){var rpEl=document.querySelector('[data-quote-key="remainingPrincipal"]');if(rpEl)rpEl.value=el.value}
+  var card2=document.querySelector('.trial-card');
+  if(card2){var p=selectedPlan(),v=quoteValues(),tmp2=document.createElement('div');tmp2.innerHTML=quoteResultHtml(computePlanQuote(v.amount,p,v.overdueDays,v.days,v.remainingPrincipal));
+   var old2=card2.querySelector('.quote-results');if(old2)old2.replaceWith(tmp2.firstElementChild);
+   var det=card2.querySelector('.quote-detail');if(det)det.remove();
+   var newDet=tmp2.querySelector('.quote-detail');if(newDet)card2.appendChild(newDet)}
+  updateSchemeRangeDom(card2,selectedScheme(),v.amount);
+  return;
+ }
+}
+function devKey(k){
+ if(/^[1-9]$/.test(k)){S.pendingInput=k;var inp=$('ussd-input');if(inp)inp.value=k;return}
+ if(k==='*'){if(S.history.length){S.previewNodeId=S.history.pop();S.nodeId=S.previewNodeId;S.treeId=S.previewTreeId;S.pendingInput='';render()}return}
+ if(k==='0'){var r=rootNode(previewTree());if(r){S.previewNodeId=r.nodeId;S.nodeId=r.nodeId;S.treeId=S.previewTreeId}S.history=[];S.pendingInput='';render();return}
+ if(k==='#'){resolveOption(S.pendingInput||'');return}
+}
+function resolveOption(key){
+ var t=previewTree(),n=previewNode(),opts=previewOptions(t,n),k=String(key||''),o=opts.find(x=>x.key===k),target=o?(o.nextNodeId||''):'';
+ if(!target||!findNode(t,target)){S.pendingInput='';var inp=$('ussd-input');if(inp)inp.value='';return}
+ S.history.push(S.previewNodeId);S.previewNodeId=target;S.nodeId=target;S.treeId=t.treeId;S.pendingInput='';render();
+}
+function applyLaunchConfig(d){
+ var c=d&&d.devConfig?d.devConfig:d;
+ if(!c||!c.productProfile||!c.journey)throw new Error('JSON 结构不匹配');
+ S.config=c;S.treeId=((c.journey.trees&&c.journey.trees.rows&&c.journey.trees.rows[0])||{}).treeId||'';
+ S.nodeId=S.treeId;S.previewTreeId=S.treeId;S.previewNodeId=S.treeId;
+ S.algId=((c.algorithms&&c.algorithms.rows&&c.algorithms.rows[0])||{}).id||'';
+ var importedSchemes=schemes(),importedScheme=importedSchemes.find(function(x){return x.isDefault})||importedSchemes[0]||{};S.schemeId=importedScheme.schemeId||'';
+ var importedPlans=plans(),importedPlan=importedPlans.find(function(x){return x.isDefault})||importedPlans[0]||{};S.planId=importedPlan.planId||'';
+ S.trialInputs={};S.quoteInputs={};S.history=[];S.pendingInput='';afterEdit();toast('已导入配置');
+}
+function readFileText(f){return new Promise(function(res,rej){var r=new FileReader();r.onload=function(){res(String(r.result||''))};r.onerror=function(){rej(r.error||new Error('读取失败'))};r.readAsText(f)})}
+function readFileBuffer(f){return new Promise(function(res,rej){var r=new FileReader();r.onload=function(){res(r.result)};r.onerror=function(){rej(r.error||new Error('读取失败'))};r.readAsArrayBuffer(f)})}
+async function unzipDocx(buf){
+ var bytes=new Uint8Array(buf),dv=new DataView(buf),out={},off=-1;
+ for(var i=bytes.length-22;i>=Math.max(0,bytes.length-65557);i--){if(dv.getUint32(i,true)===0x06054b50){off=dv.getUint32(i+16,true);break}}
+ if(off<0)throw new Error('不是有效的 DOCX 文档');
+ var count=dv.getUint16(off-6,true),dec=new TextDecoder();
+ for(var j=0;j<count;j++){
+  if(dv.getUint32(off,true)!==0x02014b50)break;
+  var method=dv.getUint16(off+10,true),size=dv.getUint32(off+20,true),nlen=dv.getUint16(off+28,true),elen=dv.getUint16(off+30,true),clen=dv.getUint16(off+32,true),lpos=dv.getUint32(off+42,true),name=dec.decode(bytes.slice(off+46,off+46+nlen));
+  var lnlen=dv.getUint16(lpos+26,true),lelen=dv.getUint16(lpos+28,true),start=lpos+30+lnlen+lelen,comp=bytes.slice(start,start+size);
+  if(method===0)out[name]=comp;
+  else if(method===8){if(typeof DecompressionStream==='undefined')throw new Error('当前浏览器不支持 DOCX 解压，请导出为 Markdown / HTML / txt');out[name]=new Uint8Array(await new Response(new Blob([comp]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer())}
+  off+=46+nlen+elen+clen;
+ }
+ return out;
+}
+function docxXmlToText(xml){
+ var doc=new DOMParser().parseFromString(xml,'application/xml'),lines=[];
+ Array.prototype.forEach.call(doc.getElementsByTagName('w:p'),function(p){
+  var line='';
+  Array.prototype.forEach.call(p.getElementsByTagName('*'),function(el){
+   var tag=el.localName||el.nodeName;
+   if(tag==='t'&&el.textContent)line+=el.textContent;
+   else if(tag==='tab')line+=' ';
+   else if(tag==='br')line+='\n';
+  });
+  if(line.trim())lines.push(line.trim());
+ });
+ return lines.join('\n');
+}
+function htmlPlainText(raw){
+ var doc=new DOMParser().parseFromString(String(raw||''),'text/html');
+ (doc.querySelectorAll('script,style,noscript,svg,iframe')||[]).forEach(function(x){x.remove()});
+ return norm((doc.body||doc.documentElement).textContent||'');
+}
+function collectDocText(text){
+ var out='',re=/[\u4e00-\u9fffA-Za-z0-9%￥$+.\-/：:，,。；;（）()\s]{4,}/g,m;
+ while((m=re.exec(String(text||'')))){
+  var s=m[0].replace(/[\x00-\x1f]/g,' ').replace(/\s+/g,' ').trim();
+  if(s.length>=4)out+=s+'\n';
+ }
+ return out;
+}
+function decodeDocBinary(bytes){
+ var utf8=new TextDecoder('utf-8',{fatal:false}).decode(bytes);
+ var gbks='';try{gbks=new TextDecoder('gb18030',{fatal:false}).decode(bytes)}catch(e){}
+ var utf16=new TextDecoder('utf-16le',{fatal:false}).decode(bytes);
+ var cands=[collectDocText(utf16),collectDocText(utf8),collectDocText(gbks)];
+ var best=cands.reduce(function(a,b){return b.length>a.length?b:a},'');
+ return best||utf8;
+}
+async function handleIntakeFile(f){
+ if(!f)return;
+ var st=$('intake-status');st.textContent='正在解析…';st.className='intake-status';
+ try{
+  var text='';
+  if(/\.docx$/i.test(f.name)){
+   var entries=await unzipDocx(await readFileBuffer(f)),xml=entries['word/document.xml'];
+   if(!xml)throw new Error('不是有效的 DOCX 文档');
+   text=docxXmlToText(new TextDecoder().decode(xml));
+  }else if(/\.doc$/i.test(f.name)){
+   var raw=await readFileBuffer(f),proxyOk=false;
+   try{
+    var bytes=new Uint8Array(raw),bin='',CH=0x8000;
+    for(var i=0;i<bytes.length;i+=CH)bin+=String.fromCharCode.apply(null,bytes.slice(i,i+CH));
+    var resp=await fetch('http://127.0.0.1:8765/api/parse-doc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:f.name,data:btoa(bin)})});
+    var data=await resp.json();
+    if(resp.ok&&data&&data.ok&&data.text){text=data.text;proxyOk=true}
+   }catch(e){}
+   if(!proxyOk){
+    var head=String.fromCharCode.apply(null,Array.prototype.slice.call(new Uint8Array(raw).slice(0,8)));
+    if(head.indexOf('PK')===0){
+     var entries=await unzipDocx(raw),xml=entries['word/document.xml'];
+     if(!xml)throw new Error('不是有效的 Word 文档');
+     text=docxXmlToText(new TextDecoder().decode(xml));
+    }else{
+     text=decodeDocBinary(new Uint8Array(raw));
+     if(!text)throw new Error('旧版 .doc 解析失败，请另存为 .docx');
+    }
+   }
+  }else{
+   text=await readFileText(f);
+   if(/\.(html?|xml)$/i.test(f.name)||/^\s*<(!doctype|html)/i.test(text))text=htmlPlainText(text);
+  }
+  var trimmed=String(text||'').trim();
+  if(/^\s*\{/.test(trimmed)){
+   try{applyLaunchConfig(JSON.parse(trimmed));st.textContent='已导入配置';st.className='intake-status ok';return}catch(e){}
+  }
+  var n=intakeText(text,f.name);
+  st.textContent=n?'已更新 '+n+' 项':'已读取文档';st.className='intake-status ok';
+  toast('已从文档填充配置');
+ }catch(err){st.textContent='文档解析失败：'+(err.message||'格式不支持');st.className='intake-status err';toast('文档解析失败')}
+}
+$('file-brd').addEventListener('change',function(e){handleIntakeFile(e.target.files&&e.target.files[0]);e.target.value=''});
+$('file-import').addEventListener('change',function(e){var f=e.target.files&&e.target.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{applyLaunchConfig(JSON.parse(r.result))}catch(err){toast('导入失败：'+err.message)}};r.readAsText(f);e.target.value=''});
+(function(){var box=$('intake-box');
+ ['dragenter','dragover'].forEach(function(ev){box.addEventListener(ev,function(e){e.preventDefault();box.classList.add('dragover')})});
+ ['dragleave','drop'].forEach(function(ev){box.addEventListener(ev,function(e){e.preventDefault();box.classList.remove('dragover')})});
+ box.addEventListener('drop',function(e){handleIntakeFile(e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0])});
+})();
+$('prompt-input').addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key==='Enter'){runPrompt(e.target.value)}});
+var initFeeTrial=cfg().algorithms.feeTrial||{};S.schemeId=initFeeTrial.selectedSchemeId||S.schemeId;var initPlans=plans(),initPlan=initPlans.find(function(x){return x.isDefault})||initPlans[0];if(initPlan)S.planId=initPlan.planId;
+cfg().governance.fingerprint=fingerprint();save();render();
+window.__STUDIO={S,cfg,render,runPrompt,runFile,intakeText,intakeWiki,handleIntakeFile,applyLaunchConfig,buildPrd,buildDevJson,buildSnapshotHtml,evalFormula,trees,nodes,previewTree,previewNode,previewOptions,schemes,selectedScheme,selectScheme,plans,selectedPlan,quoteValues,computePlanQuote};
+})();
+</script>
+</body>
+</html>
